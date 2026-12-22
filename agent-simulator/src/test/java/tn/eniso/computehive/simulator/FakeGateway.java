@@ -31,7 +31,8 @@ final class FakeGateway extends WorkerGatewayGrpc.WorkerGatewayImplBase {
     private volatile boolean silent;
 
     @Override
-    public StreamObserver<AgentMessage> connect(StreamObserver<ServerCommand> responses) {
+    public StreamObserver<AgentMessage> communicate(
+        StreamObserver<ServerCommand> responses) {
         streams.incrementAndGet();
         synchronized (this) {
             current = responses;

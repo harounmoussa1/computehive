@@ -57,7 +57,8 @@ public class WorkerGatewayService extends WorkerGatewayGrpc.WorkerGatewayImplBas
     }
 
     @Override
-    public StreamObserver<AgentMessage> connect(StreamObserver<ServerCommand> responses) {
+    public StreamObserver<AgentMessage> communicate(
+        StreamObserver<ServerCommand> responses) {
         return new AgentStream(responses);
     }
 

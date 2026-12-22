@@ -56,10 +56,13 @@ class WorkerProtoTest {
     }
 
     @Test
-    void gatewayExposesABidirectionalConnectStream() {
-        var connect = WorkerGatewayGrpc.getConnectMethod();
+    void gatewayExposesABidirectionalCommunicateStream() {
+        var communicate = WorkerGatewayGrpc.getCommunicateMethod();
 
-        assertThat(connect.getFullMethodName()).isEqualTo("computehive.worker.v1.WorkerGateway/Connect");
-        assertThat(connect.getType()).isEqualTo(io.grpc.MethodDescriptor.MethodType.BIDI_STREAMING);
+        assertThat(communicate.getFullMethodName())
+            .isEqualTo("computehive.worker.v1.WorkerGateway/Communicate");
+
+        assertThat(communicate.getType())
+            .isEqualTo(io.grpc.MethodDescriptor.MethodType.BIDI_STREAMING);
     }
 }

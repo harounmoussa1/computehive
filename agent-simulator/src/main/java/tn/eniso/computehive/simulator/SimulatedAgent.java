@@ -141,7 +141,7 @@ public final class SimulatedAgent implements AutoCloseable {
         }
         registered = false;
         Connection connection = new Connection();
-        stream = stub.connect(connection);
+        stream = stub.communicate(connection);
         connection.requests = stream;
         stream.onNext(message().setRegister(register()).build());
         log.info("Agent {} connecting", profile.agentId());

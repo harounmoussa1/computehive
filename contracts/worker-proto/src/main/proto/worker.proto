@@ -15,7 +15,7 @@ option java_package = "tn.eniso.computehive.contracts.worker.v1";
 
 // L'agent ouvre le stream. Le serveur répond sur le même stream.
 service WorkerGateway {
-  rpc Connect (stream AgentMessage) returns (stream ServerCommand);
+  rpc Communicate (stream AgentMessage) returns (stream ServerCommand);
 }
 
 // ───────────────────────── Agent → Serveur ─────────────────────────

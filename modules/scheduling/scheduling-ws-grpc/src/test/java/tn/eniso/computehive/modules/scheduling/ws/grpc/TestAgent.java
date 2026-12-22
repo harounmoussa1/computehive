@@ -26,7 +26,7 @@ final class TestAgent {
     private final StreamObserver<AgentMessage> requests;
 
     TestAgent(Channel channel) {
-        requests = WorkerGatewayGrpc.newStub(channel).connect(new StreamObserver<>() {
+        requests = WorkerGatewayGrpc.newStub(channel).communicate(new StreamObserver<>() {
             @Override
             public void onNext(ServerCommand command) {
                 received.add(command);

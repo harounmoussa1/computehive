@@ -292,7 +292,8 @@ class ModulithEndToEndIT {
         ManagedChannel intruder = NettyChannelBuilder.forAddress("localhost", gateway.port()).usePlaintext().build();
         try {
             BlockingQueue<Status> closed = new LinkedBlockingQueue<>();
-            StreamObserver<AgentMessage> stream = WorkerGatewayGrpc.newStub(intruder).connect(new StreamObserver<>() {
+            StreamObserver<AgentMessage> stream =
+                WorkerGatewayGrpc.newStub(intruder).communicate(new StreamObserver<>() {
                 @Override
                 public void onNext(ServerCommand command) {
                 }
