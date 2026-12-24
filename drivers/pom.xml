@@ -15,6 +15,7 @@
     <description>Implémentations des contrats d'extension. Un driver ne dépend jamais d'un module ni d'un autre driver.</description>
 
     <modules>
+        <module>driver-llm-ollama</module>
         <module>driver-broker-memory</module>
         <module>driver-broker-kafka</module>
         <module>driver-notif-log</module>

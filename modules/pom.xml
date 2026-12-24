@@ -15,6 +15,7 @@
     <description>Modules métier : chacun est une pyramide DAL → Service → WS</description>
 
     <modules>
+        <module>diagnostics</module>
         <module>jobs</module>
         <module>machines</module>
         <module>scheduling</module>

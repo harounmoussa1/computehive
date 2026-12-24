@@ -15,6 +15,7 @@
     <description>Contrats techniques publiés par les extensions ; les modules ne dépendent que de ces contrats</description>
 
     <modules>
+        <module>llm</module>
         <module>messaging-broker</module>
         <module>notifications</module>
         <module>checkpoint-storage</module>

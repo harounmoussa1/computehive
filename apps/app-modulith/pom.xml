@@ -16,6 +16,22 @@
     <dependencies>
         <dependency>
             <groupId>tn.eniso.computehive</groupId>
+            <artifactId>diagnostics-dal-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>tn.eniso.computehive</groupId>
+            <artifactId>diagnostics-service-impl</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>tn.eniso.computehive</groupId>
+            <artifactId>diagnostics-ws-rest</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>tn.eniso.computehive</groupId>
+            <artifactId>driver-llm-ollama</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>tn.eniso.computehive</groupId>
             <artifactId>core-service-impl</artifactId>
         </dependency>
         <dependency>

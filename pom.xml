@@ -437,7 +437,48 @@
                 <artifactId>agent-simulator</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>tn.eniso.computehive</groupId>
+                <artifactId>diagnostics-infra</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tn.eniso.computehive</groupId>
+                <artifactId>diagnostics-dal-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tn.eniso.computehive</groupId>
+                <artifactId>diagnostics-dal-jpa</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tn.eniso.computehive</groupId>
+                <artifactId>diagnostics-service-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tn.eniso.computehive</groupId>
+                <artifactId>diagnostics-service-impl</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tn.eniso.computehive</groupId>
+                <artifactId>diagnostics-ws-rest</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tn.eniso.computehive</groupId>
+                <artifactId>llm-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tn.eniso.computehive</groupId>
+                <artifactId>driver-llm-ollama</artifactId>
+                <version>${project.version}</version>
+            </dependency>
         </dependencies>
+
     </dependencyManagement>
 
     <!-- Outils de test communs à tous les sous-projets -->

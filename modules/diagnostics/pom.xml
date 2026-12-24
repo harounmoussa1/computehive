@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>tn.eniso.computehive</groupId>
+        <artifactId>modules</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>diagnostics</artifactId>
+    <packaging>pom</packaging>
+    <name>ComputeHive :: Diagnostics</name>
+    <modules>
+        <module>diagnostics-infra</module>
+        <module>diagnostics-dal-api</module>
+        <module>diagnostics-dal-jpa</module>
+        <module>diagnostics-service-api</module>
+        <module>diagnostics-service-impl</module>
+        <module>diagnostics-ws-rest</module>
+    </modules>
+</project>

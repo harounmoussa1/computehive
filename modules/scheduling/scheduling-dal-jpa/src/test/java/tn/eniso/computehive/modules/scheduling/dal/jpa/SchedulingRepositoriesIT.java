@@ -112,8 +112,11 @@ class SchedulingRepositoriesIT {
 
         assertThat(assignments.findById("a-1").orElseThrow().getRunningSince()).isEqualTo(T0.plusSeconds(3));
         assertThat(jdbc.queryForObject(
-                "select max(version) from scheduling.flyway_schema_history where success", String.class))
-                .isEqualTo("2");
+            "select count(*) from information_schema.columns " +
+                "where table_schema = 'scheduling' " +
+                "and table_name = 'assignment' " +
+                "and column_name = 'running_since'", Integer.class))
+            .isEqualTo(1);
     }
 
     @Test
