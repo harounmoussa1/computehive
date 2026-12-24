@@ -23,3 +23,5 @@ data/
 
 # Python (générateur du guide, docs/guide)
 __pycache__/
+
+ *.zip
