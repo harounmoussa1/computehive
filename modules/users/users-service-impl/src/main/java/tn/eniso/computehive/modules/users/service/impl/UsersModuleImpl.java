@@ -1,17 +1,19 @@
-
 package tn.eniso.computehive.modules.users.service.impl;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import tn.eniso.computehive.core.infra.exception.*;
+import tn.eniso.computehive.core.infra.exception.ConflictException;
+import tn.eniso.computehive.core.infra.exception.NotFoundException;
 import tn.eniso.computehive.core.infra.util.Checks;
 import tn.eniso.computehive.modules.users.infra.*;
 import tn.eniso.computehive.modules.users.service.api.UsersModule;
 import tn.eniso.computehive.modules.users.service.impl.entity.UserCrudService;
 
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 @Service
@@ -40,24 +42,30 @@ public class UsersModuleImpl implements UsersModule {
         String name,
         String password
     ) {
-        return UserInfo.of(
-            create(email, name, password,
-                UserRole.MEMBER,
-                UserStatus.PENDING)
+        User user = create(
+            email,
+            name,
+            password,
+            UserRole.MEMBER,
+            UserStatus.PENDING
         );
+
+        return UserInfo.of(user);
     }
 
     @Override
     public void createFirstAdmin(String email, String password) {
-        if (!crud.hasAdmin()) {
-            create(
-                email,
-                "Administrateur",
-                password,
-                UserRole.ADMIN,
-                UserStatus.ACTIVE
-            );
+        if (crud.hasAdmin()) {
+            return;
         }
+
+        create(
+            email,
+            "Administrateur",
+            password,
+            UserRole.ADMIN,
+            UserStatus.ACTIVE
+        );
     }
 
     private User create(
@@ -67,17 +75,20 @@ public class UsersModuleImpl implements UsersModule {
         UserRole role,
         UserStatus status
     ) {
-        String mail = normalize(email);
+        String normalizedEmail = normalize(email);
 
         Checks.require(
-            mail.length() <= 254 && EMAIL.matcher(mail).matches(),
+            normalizedEmail.length() <= 254
+                && EMAIL.matcher(normalizedEmail).matches(),
             "Adresse e-mail invalide"
         );
 
         Checks.requireNonBlank(name, "name");
 
+        String normalizedName = name.strip();
+
         Checks.require(
-            name.length() <= 100,
+            normalizedName.length() <= 100,
             "Nom trop long"
         );
 
@@ -85,24 +96,26 @@ public class UsersModuleImpl implements UsersModule {
             password != null
                 && password.length() >= 12
                 && password.getBytes(StandardCharsets.UTF_8).length <= 72,
-            "Mot de passe : 12 caractères minimum, 72 octets maximum"
+            "Mot de passe : 12 caractères minimum et 72 octets maximum"
         );
 
-        if (crud.findByEmail(mail).isPresent()) {
+        if (crud.findByEmail(normalizedEmail).isPresent()) {
             throw new ConflictException(
                 "Un compte existe déjà avec cette adresse"
             );
         }
 
-        return crud.create(
-            User.create(
-                mail,
-                name.strip(),
-                encoder.encode(password),
-                role,
-                status
-            )
+        String passwordHash = encoder.encode(password);
+
+        User user = User.create(
+            normalizedEmail,
+            normalizedName,
+            passwordHash,
+            role,
+            status
         );
+
+        return crud.create(user);
     }
 
     @Override
@@ -110,17 +123,19 @@ public class UsersModuleImpl implements UsersModule {
         String email,
         String password
     ) {
-        Optional<User> user = crud.findByEmail(normalize(email));
+        Optional<User> candidate =
+            crud.findByEmail(normalize(email));
 
-        String hash = user
+        String hash = candidate
             .map(User::passwordHash)
             .orElse(dummyHash);
 
-        boolean valid = password != null
-            && encoder.matches(password, hash);
+        boolean passwordMatches =
+            password != null && encoder.matches(password, hash);
 
-        return user
-            .filter(u -> valid)
+        return candidate
+            .filter(user -> passwordMatches)
+            .filter(user -> user.status() == UserStatus.ACTIVE)
             .map(UserInfo::of);
     }
 
@@ -143,12 +158,21 @@ public class UsersModuleImpl implements UsersModule {
         AccountAction action,
         String adminId
     ) {
+        Checks.requireNonBlank(userId, "userId");
+        Checks.requireNonBlank(adminId, "adminId");
+
+        if (action == null) {
+            throw new IllegalArgumentException("Action obligatoire");
+        }
+
         User user = member(userId);
+
+        User updated = user.apply(action, adminId);
 
         return UserInfo.of(
             crud.update(
                 user,
-                user.apply(action, adminId),
+                updated,
                 adminId,
                 action.name()
             )
@@ -161,7 +185,14 @@ public class UsersModuleImpl implements UsersModule {
         boolean allowed,
         String adminId
     ) {
+        Checks.requireNonBlank(userId, "userId");
+        Checks.requireNonBlank(adminId, "adminId");
+
         User user = member(userId);
+
+        if (user.diagnosticsAllowed() == allowed) {
+            return UserInfo.of(user);
+        }
 
         String action = allowed
             ? "DIAGNOSTICS_ON"
@@ -183,7 +214,7 @@ public class UsersModuleImpl implements UsersModule {
 
         Checks.require(
             user.role() != UserRole.ADMIN,
-            "Un compte admin ne se modifie pas ici"
+            "Un compte administrateur ne peut pas être modifié ici"
         );
 
         return user;
