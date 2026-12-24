@@ -1,15 +1,10 @@
 package tn.eniso.computehive.modules.jobs.ws.rest;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
 import tn.eniso.computehive.core.infra.exception.NotFoundException;
 import tn.eniso.computehive.core.infra.ref.UserRef;
 import tn.eniso.computehive.modules.jobs.infra.JobInfo;
@@ -20,22 +15,9 @@ import tn.eniso.computehive.modules.jobs.service.api.JobsModule;
 import java.net.URI;
 import java.util.List;
 
-/**
- * API des utilisateurs : soumettre, annuler et suivre leurs jobs. Traduit HTTP en appels de la
- * façade {@link JobsModule}, sans logique métier ; les erreurs deviennent des réponses
- * Problem Details via {@code ApiExceptionHandler} (400, 404, 409).
- *
- * <p>Identité simulée : en l'absence de module d'authentification, l'utilisateur est désigné par
- * l'en-tête {@value #USER_ID_HEADER} (obligatoire pour soumettre) et {@value #USER_NAME_HEADER}.</p>
- */
 @RestController
-@RequestMapping(JobsController.BASE_PATH)
+@RequestMapping("/api/jobs")
 public class JobsController {
-
-    static final String BASE_PATH = "/api/jobs";
-    static final String USER_ID_HEADER = "X-User-Id";
-    static final String USER_NAME_HEADER = "X-User-Name";
-    static final String USER_TYPE = "MEMBER";
 
     private final JobsModule jobs;
 
@@ -43,30 +25,92 @@ public class JobsController {
         this.jobs = jobs;
     }
 
-    /** Soumet un job : {@code 201 Created}, avec son adresse dans l'en-tête {@code Location}. */
     @PostMapping
-    public ResponseEntity<JobInfo> submit(@RequestHeader(USER_ID_HEADER) String userId,
-                                          @RequestHeader(value = USER_NAME_HEADER, required = false) String userName,
-                                          @RequestBody SubmitJobRequest request) {
-        JobInfo job = jobs.submit(request.toSubmission(new UserRef(userId, userName, USER_TYPE)));
-        return ResponseEntity.created(URI.create(BASE_PATH + "/" + job.id())).body(job);
+    public ResponseEntity<JobInfo> submit(
+        Authentication authentication,
+        @RequestBody SubmitJobRequest request) {
+
+        UserRef owner = currentUser(authentication);
+
+        JobInfo job = jobs.submit(
+            request.toSubmission(owner)
+        );
+
+        return ResponseEntity
+            .created(URI.create("/api/jobs/" + job.id()))
+            .body(job);
     }
 
-    /** Annule un job. Le job n'est pas supprimé : il passe à {@code CANCELLED} et reste consultable. */
     @DeleteMapping("/{id}")
-    public JobInfo cancel(@PathVariable String id) {
-        return jobs.cancel(id);
+    public JobInfo cancel(
+        @PathVariable String id,
+        Authentication authentication) {
+
+        JobInfo job = getAuthorizedJob(id, authentication);
+
+        return jobs.cancel(job.id());
     }
 
     @GetMapping("/{id}")
-    public JobInfo get(@PathVariable String id) {
-        return jobs.findById(id).orElseThrow(() -> new NotFoundException("Job", id));
+    public JobInfo get(
+        @PathVariable String id,
+        Authentication authentication) {
+
+        return getAuthorizedJob(id, authentication);
     }
 
-    /** Liste les jobs, filtrés par statut et par propriétaire si demandés, du plus ancien au plus récent. */
     @GetMapping
-    public List<JobInfo> list(@RequestParam(required = false) JobStatus status,
-                              @RequestParam(required = false) String owner) {
-        return jobs.findByQuery(new JobQuery(status, owner));
+    public List<JobInfo> list(
+        @RequestParam(required = false) JobStatus status,
+        @RequestParam(required = false) String owner,
+        Authentication authentication) {
+
+        boolean admin = isAdmin(authentication);
+
+        // Un MEMBER ne peut jamais choisir l'identifiant
+        // d'un autre propriétaire.
+        String effectiveOwner = admin
+            ? owner
+            : authentication.getName();
+
+        return jobs.findByQuery(
+            new JobQuery(status, effectiveOwner)
+        );
+    }
+
+    private JobInfo getAuthorizedJob(
+        String id,
+        Authentication authentication) {
+
+        JobInfo job = jobs.findById(id)
+            .orElseThrow(() ->
+                new NotFoundException("Job", id));
+
+        if (!isAdmin(authentication)
+            && !job.owner().id().equals(authentication.getName())) {
+
+            throw new NotFoundException("Job", id);
+        }
+
+        return job;
+    }
+
+    private static UserRef currentUser(
+        Authentication authentication) {
+
+        return new UserRef(
+            authentication.getName(),
+            null,
+            isAdmin(authentication) ? "ADMIN" : "MEMBER"
+        );
+    }
+
+    private static boolean isAdmin(
+        Authentication authentication) {
+
+        return authentication.getAuthorities()
+            .stream()
+            .anyMatch(authority ->
+                authority.getAuthority().equals("ROLE_ADMIN"));
     }
 }

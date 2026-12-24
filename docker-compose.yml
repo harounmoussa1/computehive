@@ -100,7 +100,13 @@ services:
   app-main:
     build: apps/app-main
     environment:
-      <<: [*internal-token, *database]
+      <<: [ *internal-token, *database ]
+
+      COMPUTEHIVE_ADMIN_EMAIL: ${COMPUTEHIVE_ADMIN_EMAIL:?définir COMPUTEHIVE_ADMIN_EMAIL}
+      COMPUTEHIVE_ADMIN_PASSWORD: ${COMPUTEHIVE_ADMIN_PASSWORD:?définir COMPUTEHIVE_ADMIN_PASSWORD}
+
+      COMPUTEHIVE_FRONTEND_ORIGINS: ${COMPUTEHIVE_FRONTEND_ORIGINS:-http://localhost:4200}
+
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
@@ -207,6 +213,7 @@ services:
     command: ["--server=app-scheduling:9090", "--storage-url=http://app-scheduling:8081", "--agent-id=pc-b"]
 
 volumes:
+  ollama-data:
   postgres-data:
   kafka-data:
   seaweedfs-data:

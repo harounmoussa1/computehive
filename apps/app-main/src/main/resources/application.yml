@@ -41,6 +41,8 @@ management:
         http.server.requests: true
 
 computehive:
+  frontend:
+    allowed-origins: ${COMPUTEHIVE_FRONTEND_ORIGINS:http://localhost:4200}
   users:
     admin:
       email: ${COMPUTEHIVE_ADMIN_EMAIL:}
