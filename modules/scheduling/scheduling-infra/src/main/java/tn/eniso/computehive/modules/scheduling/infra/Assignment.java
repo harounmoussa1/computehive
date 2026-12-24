@@ -23,6 +23,9 @@ public class Assignment {
     /** Longueur maximale conservée de la raison de fin d'une tentative. */
     public static final int MAX_END_REASON_LENGTH = 1000;
 
+    /** Taille maximale des logs conservés : 32 Ko UTF-8. */
+    public static final int MAX_LOG_TAIL_BYTES = 32 * 1024;
+
     private String id;
     private JobRef job;
     private MachineRef machine;
@@ -37,7 +40,7 @@ public class Assignment {
     private Instant endedAt;
     private String endReason;
     private Long version;
-
+    private String logTail;
     /**
      * Nouvelle tentative : le {@code LaunchJob} ({@code launchCommandId}) part vers l'agent.
      *
@@ -102,7 +105,15 @@ public class Assignment {
     }
 
     public void fail(String reason, Instant now) {
+        fail(reason, null, now);
+    }
+
+    /**
+     * Termine une tentative échouée en conservant les logs.
+     */
+    public void fail(String reason, String logTail, Instant now) {
         end(AssignmentStatus.FAILED, reason, now);
+        this.logTail = keepLastUtf8Bytes(logTail, MAX_LOG_TAIL_BYTES);
     }
 
     public void stop(String reason, Instant now) {
@@ -150,6 +161,7 @@ public class Assignment {
         copy.endedAt = endedAt;
         copy.endReason = endReason;
         copy.version = version;
+        copy.logTail = logTail;
         return copy;
     }
 
@@ -271,4 +283,44 @@ public class Assignment {
     public void setVersion(Long version) {
         this.version = version;
     }
+
+
+    private static String keepLastUtf8Bytes(String value, int maxBytes) {
+        if (value == null || value.isEmpty()) {
+            return value;
+        }
+
+        byte[] bytes = value.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+
+        if (bytes.length <= maxBytes) {
+            return value;
+        }
+
+        int start = bytes.length - maxBytes;
+
+        // Ne pas commencer au milieu d'un caractère UTF-8.
+        while (start < bytes.length && (bytes[start] & 0xC0) == 0x80) {
+            start++;
+        }
+
+        return new String(
+            bytes,
+            start,
+            bytes.length - start,
+            java.nio.charset.StandardCharsets.UTF_8
+        );
+    }
+
+    public String getLogTail() {
+        return logTail;
+    }
+
+    public void setLogTail(String logTail) {
+        this.logTail = keepLastUtf8Bytes(
+            logTail,
+            MAX_LOG_TAIL_BYTES
+        );
+    }
+
+
 }

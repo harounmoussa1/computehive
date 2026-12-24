@@ -21,14 +21,22 @@
         <pyramid.banned.5>tn.eniso.computehive:driver-*</pyramid.banned.5>
     </properties>
 
+
     <dependencies>
         <dependency>
             <groupId>tn.eniso.computehive</groupId>
             <artifactId>scheduling-infra</artifactId>
         </dependency>
+
         <dependency>
             <groupId>tn.eniso.computehive</groupId>
             <artifactId>core-service-api</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>tn.eniso.computehive</groupId>
+            <artifactId>messaging-broker-api</artifactId>
+        </dependency>
     </dependencies>
+
 </project>

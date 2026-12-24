@@ -72,6 +72,9 @@ class JpaAssignment {
     @Column(name = "running_since")
     private Instant runningSince;
 
+    @Column(name = "log_tail", columnDefinition = "TEXT")
+    private String logTail;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -108,6 +111,7 @@ class JpaAssignment {
         entity.createdAt = assignment.getCreatedAt();
         entity.endedAt = assignment.getEndedAt();
         entity.endReason = assignment.getEndReason();
+        entity.logTail = assignment.getLogTail();
         entity.version = assignment.getVersion();
         return entity;
     }
@@ -127,6 +131,7 @@ class JpaAssignment {
         assignment.setCreatedAt(createdAt);
         assignment.setEndedAt(endedAt);
         assignment.setEndReason(endReason);
+        assignment.setLogTail(logTail);
         assignment.setVersion(version);
         return assignment;
     }

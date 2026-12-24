@@ -136,8 +136,17 @@ public class SchedulingModuleImpl implements SchedulingModule {
             switch (report.outcome()) {
                 case SUCCEEDED -> lifecycle.finish(assignment, JobStatusUpdate.done(report.accuracy()),
                         a -> a.complete(clock.instant()));
-                case FAILED -> lifecycle.finish(assignment, JobStatusUpdate.failed(report.error()),
-                        a -> a.fail(report.error(), clock.instant()));
+
+                case FAILED -> lifecycle.finish(
+                    assignment,
+                    JobStatusUpdate.failed(report.error()),
+                    a -> a.fail(
+                        report.error(),
+                        report.logTail(),
+                        clock.instant()
+                    )
+                );
+
                 case STOPPED -> lifecycle.finish(assignment, null, a -> a.stop("stopped by the agent", clock.instant()));
                 // Ni ordre du serveur ni fin du script : le job repart ailleurs, depuis son dernier checkpoint.
                 case FENCED -> lifecycle.reassignLostByAgent(assignment,

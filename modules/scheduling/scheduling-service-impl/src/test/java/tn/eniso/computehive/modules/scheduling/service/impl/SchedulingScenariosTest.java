@@ -8,10 +8,7 @@ import tn.eniso.computehive.modules.jobs.infra.JobInfo;
 import tn.eniso.computehive.modules.jobs.infra.JobStatus;
 import tn.eniso.computehive.modules.jobs.infra.JobStatusUpdate;
 import tn.eniso.computehive.modules.machines.infra.MachineStatus;
-import tn.eniso.computehive.modules.scheduling.infra.Assignment;
-import tn.eniso.computehive.modules.scheduling.infra.AssignmentInfo;
-import tn.eniso.computehive.modules.scheduling.infra.AssignmentStatus;
-import tn.eniso.computehive.modules.scheduling.infra.ResumePoint;
+import tn.eniso.computehive.modules.scheduling.infra.*;
 import tn.eniso.computehive.modules.scheduling.infra.agent.AgentCommand;
 import tn.eniso.computehive.modules.scheduling.infra.agent.AgentCommand.StopReason;
 import tn.eniso.computehive.modules.scheduling.infra.agent.AgentHeartbeat;
@@ -29,6 +26,16 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import tn.eniso.computehive.extensions.broker.api.EventEnvelope;
+import tn.eniso.computehive.extensions.broker.api.Subscription;
+
+import tn.eniso.computehive.modules.scheduling.infra.AttemptFailedEvent;
+import tn.eniso.computehive.modules.scheduling.service.api.SchedulingEvents;
+import tn.eniso.computehive.modules.scheduling.service.impl.support.RecordingBroker;
+
+import java.util.concurrent.atomic.AtomicReference;
+
 
 /**
  * Scénarios du module scheduling, de l'inscription d'un agent à la fin d'un job, y compris les cas
@@ -78,6 +85,67 @@ class SchedulingScenariosTest {
         assertThat(f.jobs.get(job.id()).status()).as("waits for the CommandAck").isEqualTo(JobStatus.PENDING);
         assertThat(f.currentAttempt(job.id()).status()).isEqualTo(AssignmentStatus.LAUNCHING);
     }
+
+
+
+    @Test
+    void failedJobPublishesAttemptFailedEventWithLogs() {
+
+        String machine = f.connectGpuAgent("agent-failed");
+
+        JobInfo job = runningJobOn(machine);
+
+        AtomicReference<EventEnvelope<AttemptFailedEvent>> received =
+            new AtomicReference<>();
+
+        Subscription subscription = f.broker.subscribe(
+            SchedulingEvents.ATTEMPT_FAILED,
+            "test-diagnostics",
+            received::set
+        );
+
+        try {
+            String error = "CUDA out of memory";
+
+            String logs = """
+                Loading model...
+                Allocating GPU memory...
+                RuntimeError: CUDA out of memory
+                """;
+
+            MessageOutcome result = f.scheduling.reportFinished(
+                machine,
+                f.messageId(),
+                new FinishedReport(
+                    job.id(),
+                    1,
+                    Outcome.FAILED,
+                    null,
+                    error,
+                    0,
+                    logs
+                )
+            );
+
+            assertThat(result).isEqualTo(MessageOutcome.ACCEPTED);
+
+            assertThat(f.jobs.get(job.id()).status())
+                .isEqualTo(JobStatus.FAILED);
+
+            assertThat(received.get()).isNotNull();
+
+            AttemptFailedEvent event = received.get().payload();
+
+            assertThat(event.jobId()).isEqualTo(job.id());
+            assertThat(event.attemptId()).isEqualTo(1);
+            assertThat(event.error()).isEqualTo(error);
+            assertThat(event.logTail()).contains("CUDA out of memory");
+
+        } finally {
+            subscription.close();
+        }
+    }
+
 
     @Test
     void disconnectedOrIncompatibleMachinesAreNotUsed() {

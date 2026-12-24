@@ -85,10 +85,27 @@ final class ProtoTranslator {
             case OUTCOME_UNSPECIFIED, UNRECOGNIZED -> throw new ValidationException(
                     "Finished.outcome must be SUCCEEDED, FAILED, STOPPED, FENCED or INTERRUPTED");
         };
-        return new FinishedReport(finished.getJobId(), finished.getAttemptId(), outcome,
-                outcome == FinishedReport.Outcome.SUCCEEDED ? finished.getAccuracy() : null,
-                outcome == FinishedReport.Outcome.FAILED ? emptyToNull(finished.getError()) : null,
-                finished.getLastCheckpointEpoch());
+
+        return new FinishedReport(
+            finished.getJobId(),
+            finished.getAttemptId(),
+            outcome,
+
+            outcome == FinishedReport.Outcome.SUCCEEDED
+                ? finished.getAccuracy()
+                : null,
+
+            outcome == FinishedReport.Outcome.FAILED
+                ? emptyToNull(finished.getError())
+                : null,
+
+            finished.getLastCheckpointEpoch(),
+
+            outcome == FinishedReport.Outcome.FAILED
+                ? emptyToNull(finished.getLogTail())
+                : null
+        );
+
     }
 
     static CommandAckReport toAck(CommandAck ack) {

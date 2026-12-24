@@ -3,11 +3,14 @@ package tn.eniso.computehive.modules.scheduling.service.impl;
 import org.mockito.Mockito;
 import tn.eniso.computehive.core.infra.ref.UserRef;
 import tn.eniso.computehive.core.service.api.interceptor.InterceptorDispatcher;
+import tn.eniso.computehive.core.service.api.interceptor.InterceptorEvent;
+import tn.eniso.computehive.core.service.api.interceptor.LifecyclePhase;
 import tn.eniso.computehive.modules.jobs.infra.JobInfo;
 import tn.eniso.computehive.modules.jobs.infra.JobParams;
 import tn.eniso.computehive.modules.jobs.infra.JobRequirements;
 import tn.eniso.computehive.modules.jobs.infra.JobSubmission;
 import tn.eniso.computehive.modules.jobs.infra.JobType;
+import tn.eniso.computehive.modules.scheduling.infra.Assignment;
 import tn.eniso.computehive.modules.scheduling.infra.AssignmentInfo;
 import tn.eniso.computehive.modules.scheduling.infra.agent.AgentCommand;
 import tn.eniso.computehive.modules.scheduling.infra.agent.AgentHello;
@@ -15,14 +18,7 @@ import tn.eniso.computehive.modules.scheduling.infra.agent.AgentRegistered;
 import tn.eniso.computehive.modules.scheduling.infra.agent.RunningAttempt;
 import tn.eniso.computehive.modules.scheduling.service.impl.entity.AssignmentCrudService;
 import tn.eniso.computehive.modules.scheduling.service.impl.entity.ProcessedAgentMessageCrudService;
-import tn.eniso.computehive.modules.scheduling.service.impl.support.FakeCheckpointStore;
-import tn.eniso.computehive.modules.scheduling.service.impl.support.FakeJobsModule;
-import tn.eniso.computehive.modules.scheduling.service.impl.support.FakeMachinesModule;
-import tn.eniso.computehive.modules.scheduling.service.impl.support.FakeQuotasModule;
-import tn.eniso.computehive.modules.scheduling.service.impl.support.InMemoryAssignmentRepository;
-import tn.eniso.computehive.modules.scheduling.service.impl.support.InMemoryProcessedAgentMessageRepository;
-import tn.eniso.computehive.modules.scheduling.service.impl.support.MutableClock;
-import tn.eniso.computehive.modules.scheduling.service.impl.support.RecordingAgentChannel;
+import tn.eniso.computehive.modules.scheduling.service.impl.support.*;
 
 import java.time.Instant;
 import java.util.List;
@@ -41,8 +37,38 @@ class SchedulingFixture {
     final FakeMachinesModule machines = new FakeMachinesModule(clock);
     final RecordingAgentChannel agents = new RecordingAgentChannel();
     final SchedulingProperties properties = SchedulingProperties.defaults();
-    final AssignmentCrudService assignments = new AssignmentCrudService(new InMemoryAssignmentRepository(),
-            Mockito.mock(InterceptorDispatcher.class));
+    final RecordingBroker broker = new RecordingBroker();
+    final AttemptFailedPublisher attemptFailedPublisher =
+        new AttemptFailedPublisher(broker);
+
+    final InterceptorDispatcher dispatcher =
+        new InterceptorDispatcher() {
+
+            @Override
+            public <T> void dispatch(
+                LifecyclePhase phase,
+                T entity,
+                T previous
+            ) {
+                if (entity instanceof Assignment assignment
+                    && attemptFailedPublisher.phases().contains(phase)) {
+
+                    attemptFailedPublisher.onEvent(
+                        new InterceptorEvent<>(
+                            phase,
+                            assignment,
+                            (Assignment) previous
+                        )
+                    );
+                }
+            }
+        };
+
+    final AssignmentCrudService assignments =
+        new AssignmentCrudService(
+            new InMemoryAssignmentRepository(),
+            dispatcher
+        );
     final ProcessedAgentMessageCrudService processed =
             new ProcessedAgentMessageCrudService(new InMemoryProcessedAgentMessageRepository());
     final AttemptLifecycle lifecycle = new AttemptLifecycle(assignments, jobs, machines, agents, clock);
