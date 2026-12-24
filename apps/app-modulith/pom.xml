@@ -187,6 +187,20 @@
             <version>${project.version}</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>tn.eniso.computehive</groupId>
+            <artifactId>users-dal-jpa</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>tn.eniso.computehive</groupId>
+            <artifactId>users-service-impl</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>tn.eniso.computehive</groupId>
+            <artifactId>users-ws-rest</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

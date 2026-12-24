@@ -16,6 +16,7 @@
 
     <modules>
         <module>diagnostics</module>
+        <module>users</module>
         <module>jobs</module>
         <module>machines</module>
         <module>scheduling</module>

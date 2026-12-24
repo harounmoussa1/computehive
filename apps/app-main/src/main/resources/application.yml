@@ -18,6 +18,12 @@ spring:
 
 server:
   port: ${HTTP_PORT:8080}
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        http-only: true
+        same-site: strict
 
 management:
   endpoints:
@@ -35,6 +41,10 @@ management:
         http.server.requests: true
 
 computehive:
+  users:
+    admin:
+      email: ${COMPUTEHIVE_ADMIN_EMAIL:}
+      password: ${COMPUTEHIVE_ADMIN_PASSWORD:}
   llm:
     ollama:
       url: ${OLLAMA_URL:http://localhost:11434}

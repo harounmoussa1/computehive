@@ -26,6 +26,20 @@
     </properties>
 
     <dependencies>
+        <dependency>
+            <groupId>tn.eniso.computehive</groupId>
+            <artifactId>users-dal-jpa</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>tn.eniso.computehive</groupId>
+            <artifactId>users-service-impl</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>tn.eniso.computehive</groupId>
+            <artifactId>users-ws-rest</artifactId>
+        </dependency>
         <!-- Modules hébergés : implémentation locale -->
         <dependency>
             <groupId>tn.eniso.computehive</groupId>

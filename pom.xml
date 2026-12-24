@@ -477,6 +477,43 @@
                 <artifactId>driver-llm-ollama</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <!-- ==================== USERS MODULE ==================== -->
+
+            <dependency>
+                <groupId>tn.eniso.computehive</groupId>
+                <artifactId>users-infra</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>tn.eniso.computehive</groupId>
+                <artifactId>users-dal-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>tn.eniso.computehive</groupId>
+                <artifactId>users-dal-jpa</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>tn.eniso.computehive</groupId>
+                <artifactId>users-service-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>tn.eniso.computehive</groupId>
+                <artifactId>users-service-impl</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>tn.eniso.computehive</groupId>
+                <artifactId>users-ws-rest</artifactId>
+                <version>${project.version}</version>
+            </dependency>
         </dependencies>
 
     </dependencyManagement>
