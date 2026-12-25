@@ -1,0 +1,108 @@
+<div>
+
+  <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+    Rejoignez ComputeHive
+  </p>
+
+  <h1 class="text-3xl font-bold text-slate-900">
+    Créer un compte
+  </h1>
+
+  <p class="mt-2 mb-8 text-sm text-slate-500">
+    Créez votre espace utilisateur.
+  </p>
+
+  @if (errorMessage) {
+    <div class="mb-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <div class="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+    Après inscription, un administrateur doit approuver votre compte avant la connexion.
+  </div>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    class="space-y-5"
+  >
+
+    <div>
+
+      <label class="mb-2 block text-sm font-medium text-slate-700">
+        Nom complet
+      </label>
+
+      <input
+        formControlName="name"
+        type="text"
+        autocomplete="name"
+        placeholder="Votre nom"
+        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:bg-white"
+      />
+
+    </div>
+
+    <div>
+
+      <label class="mb-2 block text-sm font-medium text-slate-700">
+        Adresse email
+      </label>
+
+      <input
+        formControlName="email"
+        type="email"
+        autocomplete="email"
+        placeholder="exemple@email.com"
+        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:bg-white"
+      />
+
+    </div>
+
+    <div>
+
+      <label class="mb-2 block text-sm font-medium text-slate-700">
+        Mot de passe
+      </label>
+
+      <input
+        formControlName="password"
+        type="password"
+        autocomplete="new-password"
+        placeholder="Minimum 8 caractères"
+        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:bg-white"
+      />
+
+    </div>
+
+    <button
+      type="submit"
+      [disabled]="form.invalid || auth.loading()"
+      class="w-full rounded-full bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+    >
+
+      @if (auth.loading()) {
+        Création en cours...
+      } @else {
+        Créer mon compte
+      }
+
+    </button>
+
+  </form>
+
+  <p class="mt-7 text-sm text-slate-500">
+
+    Vous avez déjà un compte ?
+
+    <a
+      routerLink="/auth/login"
+      class="font-semibold text-slate-900 hover:text-blue-600"
+    >
+      Se connecter
+    </a>
+
+  </p>
+
+</div>

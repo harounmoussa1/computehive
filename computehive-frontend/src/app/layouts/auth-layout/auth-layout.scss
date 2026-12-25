@@ -1,0 +1,55 @@
+.auth-visual {
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+
+  flex-direction: column;
+  justify-content: space-between;
+
+  background:
+    radial-gradient(
+      circle at 75% 65%,
+      rgba(255,255,255,0.35),
+      transparent 25%
+    ),
+    linear-gradient(
+      135deg,
+      #7dd3d0 0%,
+      #38bdf8 50%,
+      #164e63 100%
+    );
+}
+
+.visual-decoration {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.visual-circle {
+  width: 390px;
+  height: 390px;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-radius: 50%;
+  box-shadow: 0 0 80px rgba(255,255,255,0.15);
+}
+
+.visual-circle-two {
+  position: absolute;
+  width: 270px;
+  height: 270px;
+  border-color: rgba(255,255,255,0.55);
+}
+
+.visual-footer {
+  position: relative;
+  z-index: 1;
+  padding: 40px 48px;
+  color: white;
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 600;
+}

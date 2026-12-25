@@ -1,0 +1,2 @@
+import { Component, OnInit, inject } from '@angular/core'; import { DatePipe } from '@angular/common'; import { SchedulingUiModuleService } from '../../scheduling-ui-module.service';
+@Component({selector:'app-scheduling-list',standalone:true,imports:[DatePipe],templateUrl:'./scheduling-list.component.html',styleUrl:'./scheduling-list.component.scss'}) export class SchedulingListComponent implements OnInit {readonly vm=inject(SchedulingUiModuleService);ngOnInit(){this.vm.load();}}

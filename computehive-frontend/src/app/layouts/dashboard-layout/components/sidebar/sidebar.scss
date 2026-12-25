@@ -1,0 +1,4 @@
+.nav-link { display: inline-flex; white-space: nowrap; align-items: center; border-radius: .65rem; padding: .65rem .85rem; color: #cbd5e1; font-size: .875rem; transition: background .15s, color .15s; }
+.nav-link:hover { background: #1e293b; color: white; }
+.nav-link.nav-active { background: #164e63; color: #ecfeff; }
+@media (min-width: 1024px) { .nav-link { display: flex; width: 100%; } }

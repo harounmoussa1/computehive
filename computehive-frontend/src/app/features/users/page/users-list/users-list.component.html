@@ -1,0 +1,9 @@
+<section class="page-shell"><div class="page-heading"><div><p class="eyebrow">Administration</p><h1>Utilisateurs</h1><p>Gestion des comptes, statuts et autorisations de diagnostic.</p></div><button class="btn-secondary" (click)="vm.load()">Actualiser</button></div>
+@if (vm.error()) { <div class="alert-error">{{ vm.error() }}</div> } @if (vm.loading()) { <p class="state">Chargement des utilisateurs…</p> } @else {
+<div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table class="data-table"><thead><tr><th>Utilisateur</th><th>Rôle</th><th>Statut</th><th>Diagnostics</th><th>Créé le</th><th>Actions</th></tr></thead><tbody>
+@for (user of vm.items(); track user.id) { <tr><td><strong>{{ user.name }}</strong><small>{{ user.email }}</small></td><td>{{ user.role }}</td><td><span class="status-pill">{{ user.status }}</span></td><td><input type="checkbox" [checked]="user.diagnosticsAllowed" (change)="toggle(user.id, $any($event.target).checked)" [disabled]="vm.actionLoading() === user.id" aria-label="Autoriser diagnostics" /></td><td>{{ user.createdAt | date:'mediumDate' }}</td><td><div class="flex flex-wrap gap-2">
+@if (user.status === 'PENDING') { <button class="btn-primary" (click)="act(user.id,'APPROVE')">Approuver</button><button class="btn-danger" (click)="act(user.id,'REJECT')">Rejeter</button> }
+@if (user.status === 'ACTIVE') { <button class="btn-danger" (click)="act(user.id,'BLOCK')">Bloquer</button> }
+@if (user.status === 'BLOCKED') { <button class="btn-primary" (click)="act(user.id,'UNBLOCK')">Débloquer</button> }
+</div></td></tr> } @empty { <tr><td colspan="6" class="state">Aucun utilisateur.</td></tr> }
+</tbody></table></div> }</section>

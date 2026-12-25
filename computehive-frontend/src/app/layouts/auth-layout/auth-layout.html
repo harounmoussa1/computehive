@@ -1,0 +1,55 @@
+<div class="min-h-screen grid grid-cols-1 lg:grid-cols-[35%_65%]">
+
+  <!-- LEFT PANEL -->
+  <section class="flex min-h-screen flex-col bg-white px-7 py-8 md:px-12">
+
+    <!-- Temporary branding -->
+    <a routerLink="/auth/login"
+       class="text-2xl font-bold tracking-tight text-slate-900">
+      Compute<span class="text-blue-600">Hive</span>
+    </a>
+
+    <!-- Authentication form -->
+    <div class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
+
+      <router-outlet />
+
+    </div>
+
+    <p class="text-xs text-slate-400">
+      © 2026 ComputeHive. All rights reserved.
+    </p>
+
+  </section>
+
+  <!-- RIGHT PANEL -->
+  <section class="auth-visual hidden lg:flex">
+
+    <div class="relative z-10 ml-auto max-w-2xl p-12 text-right">
+
+      <h1 class="text-5xl font-extrabold leading-tight text-white">
+        COMPUTE.
+        <br>
+        INNOVATE.
+        <br>
+        SCALE.
+      </h1>
+
+      <p class="mt-5 text-lg text-white/80">
+        Your intelligent computing platform.
+      </p>
+
+    </div>
+
+    <div class="visual-decoration">
+      <div class="visual-circle"></div>
+      <div class="visual-circle visual-circle-two"></div>
+    </div>
+
+    <div class="visual-footer">
+      <span>POWER YOUR COMPUTING WORKLOADS</span>
+    </div>
+
+  </section>
+
+</div>
