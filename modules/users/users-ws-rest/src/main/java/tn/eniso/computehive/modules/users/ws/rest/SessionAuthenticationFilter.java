@@ -12,6 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import tn.eniso.computehive.core.infra.ref.UserRef;
 import tn.eniso.computehive.modules.users.infra.UserInfo;
 import tn.eniso.computehive.modules.users.infra.UserRole;
 import tn.eniso.computehive.modules.users.infra.UserStatus;
@@ -84,6 +85,12 @@ public class SessionAuthenticationFilter
                 null,
                 List.of(new SimpleGrantedAuthority(authority))
             );
+
+        authentication.setDetails(new UserRef(
+            user.id(),
+            user.name(),
+            user.role().name()
+        ));
 
         SecurityContextHolder.getContext()
             .setAuthentication(authentication);

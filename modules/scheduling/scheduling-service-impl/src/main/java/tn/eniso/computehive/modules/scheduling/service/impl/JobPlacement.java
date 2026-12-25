@@ -94,6 +94,11 @@ public class JobPlacement {
         Set<String> refusedBy = machinesThatRefused(job.id());
         List<MachineInfo> candidates = machines.findAvailable(toMachineRequirements(job.requirements())).stream()
                 .filter(machine -> !refusedBy.contains(machine.id()))
+                // La machine choisie vaut pour le premier placement. Après une panne (REASSIGNED),
+                // le job reprend depuis son checkpoint sur n'importe quelle machine compatible.
+                .filter(machine -> job.status() == JobStatus.REASSIGNED
+                        || job.requirements().machineId() == null
+                        || machine.id().equals(job.requirements().machineId()))
                 .filter(machine -> agents.isConnected(machine.id()))
                 .toList();
         Optional<MachineInfo> reserved = reserveFirst(candidates);

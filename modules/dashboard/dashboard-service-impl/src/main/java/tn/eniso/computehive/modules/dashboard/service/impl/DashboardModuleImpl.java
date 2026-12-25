@@ -7,6 +7,7 @@ import tn.eniso.computehive.core.infra.exception.NotFoundException;
 import tn.eniso.computehive.core.infra.exception.RemoteModuleUnavailableException;
 import tn.eniso.computehive.modules.dashboard.infra.DashboardSnapshot;
 import tn.eniso.computehive.modules.dashboard.infra.JobDetails;
+import tn.eniso.computehive.modules.dashboard.infra.MemberDashboardSnapshot;
 import tn.eniso.computehive.modules.dashboard.service.api.DashboardModule;
 import tn.eniso.computehive.modules.jobs.infra.JobInfo;
 import tn.eniso.computehive.modules.jobs.infra.JobQuery;
@@ -75,6 +76,41 @@ public class DashboardModuleImpl implements DashboardModule {
                 countBy(allJobs, JobInfo::status, JobStatus.class),
                 allMachines, shown, Math.max(0, finished - RECENT_FINISHED_JOBS), quotas.ranking(),
                 Arrays.asList(JobType.values()));
+    }
+
+    @Override
+    public MemberDashboardSnapshot memberSnapshot(String userId) {
+        if (userId == null || userId.isBlank()) {
+            throw new IllegalArgumentException("userId must not be blank");
+        }
+
+        List<JobInfo> ownJobs = jobs.findByQuery(new JobQuery(null, userId));
+        List<JobInfo> ordered = ownJobs.stream()
+                .sorted(Comparator.comparing(JobInfo::submittedAt).reversed())
+                .toList();
+
+        List<JobInfo> shown = new ArrayList<>();
+        int finished = 0;
+        for (JobInfo job : ordered) {
+            if (!job.status().isTerminal() || finished < RECENT_FINISHED_JOBS) {
+                shown.add(job);
+                if (job.status().isTerminal()) {
+                    finished++;
+                }
+            }
+        }
+
+        return new MemberDashboardSnapshot(
+                clock.instant(),
+                countBy(ownJobs, JobInfo::status, JobStatus.class),
+                shown,
+                Math.max(0, finishedTerminalCount(ownJobs) - RECENT_FINISHED_JOBS),
+                quotas.usageOf(userId),
+                Arrays.asList(JobType.values()));
+    }
+
+    private static int finishedTerminalCount(List<JobInfo> jobs) {
+        return (int) jobs.stream().filter(job -> job.status().isTerminal()).count();
     }
 
     @Override

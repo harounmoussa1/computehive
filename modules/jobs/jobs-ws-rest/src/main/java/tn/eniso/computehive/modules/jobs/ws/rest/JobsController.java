@@ -1,7 +1,13 @@
 package tn.eniso.computehive.modules.jobs.ws.rest;
 
+import java.util.ArrayList;
+import tn.eniso.computehive.modules.jobs.infra.JobBundle;
+import tn.eniso.computehive.modules.machines.service.api.MachinesModule;
+import tn.eniso.computehive.modules.files.service.api.FilesModule;
+import tn.eniso.computehive.modules.files.infra.FileInfo;
+import tn.eniso.computehive.modules.files.infra.FileKind;
+import tn.eniso.computehive.core.infra.exception.ValidationException;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,8 +27,13 @@ public class JobsController {
 
     private final JobsModule jobs;
 
-    public JobsController(JobsModule jobs) {
+    private final MachinesModule machines;
+    private final FilesModule files;
+
+    public JobsController(JobsModule jobs, MachinesModule machines, FilesModule files) {
         this.jobs = jobs;
+        this.machines = machines;
+        this.files = files;
     }
 
     @PostMapping
@@ -32,8 +43,13 @@ public class JobsController {
 
         UserRef owner = currentUser(authentication);
 
+        String machineId = request.requirements() == null ? null : request.requirements().machineId();
+        if (machineId != null && machines.findById(machineId).isEmpty()) {
+            throw new ValidationException("unknown machine: " + machineId);
+        }
+
         JobInfo job = jobs.submit(
-            request.toSubmission(owner)
+            request.toSubmission(owner, bundleOf(request, owner.id()))
         );
 
         return ResponseEntity
@@ -78,6 +94,37 @@ public class JobsController {
         );
     }
 
+    /** Ne résout que les fichiers qui appartiennent à l'utilisateur connecté. */
+    private JobBundle bundleOf(SubmitJobRequest request, String ownerId) {
+        SubmitJobRequest.Code code = request.code();
+        if (code == null) {
+            return null;
+        }
+        List<JobBundle.BundleFile> bundled = new ArrayList<>();
+        FileInfo source = owned(ownerId, code.codeFileId(), FileKind.CODE);
+        if (source.entries() == null || !source.entries().contains(code.entrypoint())) {
+            throw new ValidationException("entrypoint not found in the code archive: " + code.entrypoint());
+        }
+        bundled.add(toBundleFile(source));
+        if (code.datasetFileIds() != null) {
+            for (String id : code.datasetFileIds()) {
+                bundled.add(toBundleFile(owned(ownerId, id, FileKind.DATASET)));
+            }
+        }
+        return new JobBundle(code.entrypoint(), code.config(), bundled);
+    }
+
+    private FileInfo owned(String ownerId, String fileId, FileKind kind) {
+        return files.find(ownerId, fileId)
+            .filter(file -> file.kind() == kind)
+            .orElseThrow(() -> new ValidationException("unknown " + kind + " file: " + fileId));
+    }
+
+    private static JobBundle.BundleFile toBundleFile(FileInfo file) {
+        return new JobBundle.BundleFile(file.sha256(), file.sha256(), file.sizeBytes(),
+            file.kind().name(), file.name());
+    }
+
     private JobInfo getAuthorizedJob(
         String id,
         Authentication authentication) {
@@ -98,6 +145,9 @@ public class JobsController {
     private static UserRef currentUser(
         Authentication authentication) {
 
+        if (authentication.getDetails() instanceof UserRef user) {
+            return user;
+        }
         return new UserRef(
             authentication.getName(),
             null,

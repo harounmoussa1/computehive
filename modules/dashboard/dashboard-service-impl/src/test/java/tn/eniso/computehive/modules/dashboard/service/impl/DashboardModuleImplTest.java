@@ -9,6 +9,7 @@ import tn.eniso.computehive.core.infra.ref.MachineRef;
 import tn.eniso.computehive.core.infra.ref.UserRef;
 import tn.eniso.computehive.modules.dashboard.infra.DashboardSnapshot;
 import tn.eniso.computehive.modules.dashboard.infra.JobDetails;
+import tn.eniso.computehive.modules.dashboard.infra.MemberDashboardSnapshot;
 import tn.eniso.computehive.modules.jobs.infra.JobInfo;
 import tn.eniso.computehive.modules.jobs.infra.JobParams;
 import tn.eniso.computehive.modules.jobs.infra.JobQuery;
@@ -36,6 +37,8 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
 
 class DashboardModuleImplTest {
 
@@ -102,6 +105,31 @@ class DashboardModuleImplTest {
         assertThat(snapshot.hiddenFinishedJobs()).isEqualTo(5);
         assertThat(snapshot.jobsByStatus()).as("counters cover hidden jobs too")
                 .containsEntry(JobStatus.DONE, DashboardModuleImpl.RECENT_FINISHED_JOBS + 5);
+    }
+
+    @Test
+    void memberSnapshotReadsOnlyTheAuthenticatedMembersJobsAndUsage() {
+        JobInfo ownPending = job("mine", JobStatus.PENDING, 2);
+        when(jobs.findByQuery(new JobQuery(null, "u-1")))
+                .thenReturn(List.of(ownPending));
+        when(quotas.usageOf("u-1")).thenReturn(UsageInfo.none("u-1"));
+
+        MemberDashboardSnapshot snapshot = dashboard.memberSnapshot("u-1");
+
+        assertThat(snapshot.jobs()).containsExactly(ownPending);
+        assertThat(snapshot.jobsByStatus()).containsEntry(JobStatus.PENDING, 1);
+        assertThat(snapshot.usage().user().id()).isEqualTo("u-1");
+        assertThat(snapshot.generatedAt()).isEqualTo(T0.plusSeconds(3_600));
+        verify(jobs).findByQuery(new JobQuery(null, "u-1"));
+        verify(jobs, never()).findByQuery(new JobQuery(null, null));
+        verify(machines, never()).findAll();
+        verify(quotas).usageOf("u-1");
+    }
+
+    @Test
+    void memberSnapshotRejectsBlankUserIds() {
+        assertThatThrownBy(() -> dashboard.memberSnapshot(" "))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

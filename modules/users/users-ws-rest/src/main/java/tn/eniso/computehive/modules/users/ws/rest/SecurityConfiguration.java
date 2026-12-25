@@ -1,23 +1,34 @@
 package tn.eniso.computehive.modules.users.ws.rest;
 
+import org.springframework.core.annotation.Order;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.csrf.CsrfTokenRequestHandler;
+import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
+import org.springframework.util.StringUtils;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Supplier;
 
 @Configuration(proxyBeanMethods = false)
 @EnableWebSecurity
@@ -28,6 +39,21 @@ public class SecurityConfiguration {
     public SecurityConfiguration(
         SessionAuthenticationFilter sessionFilter) {
         this.sessionFilter = sessionFilter;
+    }
+
+    /**
+     * Agents et appels entre applications : pas de session ni de cookie. L'accès est contrôlé par
+     * leurs propres filtres de jeton (checkpoints, fichiers, API interne).
+     */
+    @Bean
+    @Order(1)
+    SecurityFilterChain machineSecurityFilterChain(HttpSecurity http) throws Exception {
+        http
+            .securityMatcher("/api/checkpoints/**", "/api/files/**", "/internal/**")
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+        return http.build();
     }
 
     @Bean
@@ -41,6 +67,7 @@ public class SecurityConfiguration {
                 .csrfTokenRepository(
                     CookieCsrfTokenRepository.withHttpOnlyFalse()
                 )
+                .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler())
             )
 
             .sessionManagement(session -> session
@@ -60,12 +87,19 @@ public class SecurityConfiguration {
                     "/api/auth/login"
                 ).permitAll()
 
-                // Dashboard global réservé à ADMIN.
-                .requestMatchers("/api/dashboard/**")
+                // La vue personnelle est accessible à tout utilisateur connecté.
+                .requestMatchers("/api/dashboard/me", "/api/dashboard/me/**", "/api/quotas/me",
+                    "/api/machines/available")
+                .authenticated()
+
+                // Les vues globales et les informations d'infrastructure sont ADMIN-only.
+                .requestMatchers("/api/dashboard", "/api/dashboard/**",
+                    "/api/admin/**", "/api/machines", "/api/machines/**",
+                    "/api/quotas", "/api/quotas/**")
                 .hasRole("ADMIN")
 
-                .requestMatchers("/api/admin/**")
-                .hasRole("ADMIN")
+                .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
+                .permitAll()
 
                 .requestMatchers("/api/**")
                 .authenticated()
@@ -76,7 +110,10 @@ public class SecurityConfiguration {
 
             .formLogin(form -> form.disable())
             .httpBasic(basic -> basic.disable())
-            .logout(logout -> logout.disable());
+            .logout(logout -> logout.disable())
+            .exceptionHandling(errors -> errors
+                .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+            );
 
         http.addFilterBefore(
             sessionFilter,
@@ -150,5 +187,27 @@ public class SecurityConfiguration {
         registration.setEnabled(false);
 
         return registration;
+    }
+
+    /**
+     * Angular lit le cookie XSRF-TOKEN et renvoie sa valeur brute dans X-XSRF-TOKEN.
+     * Les attributs de requête restent masqués par XOR pour les vues serveur éventuelles.
+     */
+    static final class SpaCsrfTokenRequestHandler implements CsrfTokenRequestHandler {
+        private final CsrfTokenRequestAttributeHandler plain = new CsrfTokenRequestAttributeHandler();
+        private final XorCsrfTokenRequestAttributeHandler xor = new XorCsrfTokenRequestAttributeHandler();
+
+        @Override
+        public void handle(HttpServletRequest request, HttpServletResponse response,
+                           Supplier<CsrfToken> deferredCsrfToken) {
+            xor.handle(request, response, deferredCsrfToken);
+        }
+
+        @Override
+        public String resolveCsrfTokenValue(HttpServletRequest request, CsrfToken csrfToken) {
+            String header = request.getHeader(csrfToken.getHeaderName());
+            return (StringUtils.hasText(header) ? plain : xor)
+                    .resolveCsrfTokenValue(request, csrfToken);
+        }
     }
 }

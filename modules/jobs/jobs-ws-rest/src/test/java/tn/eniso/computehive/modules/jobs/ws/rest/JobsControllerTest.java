@@ -9,7 +9,6 @@ import org.mockito.Mockito;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
-import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -153,7 +152,9 @@ class JobsControllerTest {
         );
 
         mvc = MockMvcBuilders
-            .standaloneSetup(new JobsController(jobs))
+            .standaloneSetup(new JobsController(jobs, org.mockito.Mockito.mock(
+                tn.eniso.computehive.modules.machines.service.api.MachinesModule.class), org.mockito.Mockito.mock(
+                tn.eniso.computehive.modules.files.service.api.FilesModule.class)))
             .setControllerAdvice(new ApiExceptionHandler())
             .setMessageConverters(json)
             .build();

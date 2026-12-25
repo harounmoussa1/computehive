@@ -8,6 +8,8 @@ import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import tn.eniso.computehive.core.infra.ref.UserRef;
 import tn.eniso.computehive.core.ws.rest.ApiExceptionHandler;
 import tn.eniso.computehive.modules.quotas.infra.UsageInfo;
@@ -50,6 +52,18 @@ class QuotasControllerTest {
                 .andExpect(jsonPath("$[0].gpuSeconds").value(3_600))
                 .andExpect(jsonPath("$[0].priority").value(0.5))
                 .andExpect(jsonPath("$[0].lastJobAt").value("2026-11-21T10:30:00Z"));
+    }
+
+    @Test
+    void memberUsageUsesTheAuthenticatedIdentity() throws Exception {
+        when(quotas.usageOf("u-1")).thenReturn(HAROUN);
+        var authentication = new UsernamePasswordAuthenticationToken(
+                "u-1", null, List.of(new SimpleGrantedAuthority("ROLE_MEMBER")));
+
+        mvc.perform(get("/api/quotas/me").principal(authentication))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.id").value("u-1"))
+                .andExpect(jsonPath("$.gpuSeconds").value(3_600));
     }
 
     @Test

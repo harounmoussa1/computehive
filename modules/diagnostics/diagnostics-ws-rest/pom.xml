@@ -18,6 +18,18 @@
     </properties>
     <dependencies>
         <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>tn.eniso.computehive</groupId>
+            <artifactId>jobs-service-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>tn.eniso.computehive</groupId>
+            <artifactId>users-service-api</artifactId>
+        </dependency>
+        <dependency>
             <groupId>tn.eniso.computehive</groupId>
             <artifactId>diagnostics-service-api</artifactId>
         </dependency>

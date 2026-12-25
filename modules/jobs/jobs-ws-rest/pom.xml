@@ -23,6 +23,14 @@
     <dependencies>
         <dependency>
             <groupId>tn.eniso.computehive</groupId>
+            <artifactId>machines-service-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>tn.eniso.computehive</groupId>
+            <artifactId>files-service-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>tn.eniso.computehive</groupId>
             <artifactId>jobs-service-api</artifactId>
         </dependency>
         <dependency>

@@ -1,5 +1,8 @@
 # ComputeHive en M/P, processus principal (jobs, machines, quotas). Les valeurs ${VARIABLE:défaut} se surchargent
 # par variable d'environnement (docker-compose.yml).
+springdoc:
+  paths-to-match: /api/**
+
 spring:
   application:
     name: computehive-main

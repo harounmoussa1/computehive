@@ -5,6 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration;
 import org.springframework.context.annotation.Import;
 import tn.eniso.computehive.drivers.brokerkafka.KafkaBrokerConfiguration;
+import tn.eniso.computehive.drivers.llmollama.OllamaConfiguration;
 import tn.eniso.computehive.drivers.notifemail.EmailNotifierConfiguration;
 import tn.eniso.computehive.drivers.storageremote.RemoteStorageConfiguration;
 
@@ -25,7 +26,8 @@ import tn.eniso.computehive.drivers.storageremote.RemoteStorageConfiguration;
 @SpringBootApplication(
         scanBasePackages = {"tn.eniso.computehive.core", "tn.eniso.computehive.modules"},
         exclude = KafkaAutoConfiguration.class)
-@Import({KafkaBrokerConfiguration.class, EmailNotifierConfiguration.class, RemoteStorageConfiguration.class})
+@Import({KafkaBrokerConfiguration.class, EmailNotifierConfiguration.class, RemoteStorageConfiguration.class,
+        OpenApiConfiguration.class, OllamaConfiguration.class})
 public class MainApplication {
 
     public static void main(String[] args) {

@@ -314,10 +314,6 @@
             <artifactId>driver-storage-remote</artifactId>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>tn.eniso.computehive</groupId>
-            <artifactId>agent-simulator</artifactId>
-            <scope>test</scope>
-        </dependency>
+
     </dependencies>
 </project>

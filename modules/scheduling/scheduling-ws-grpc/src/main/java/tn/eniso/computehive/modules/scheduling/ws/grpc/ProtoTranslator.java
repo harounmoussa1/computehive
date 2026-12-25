@@ -142,7 +142,18 @@ final class ProtoTranslator {
                             .setBatchSize(launch.batchSize()))
                     .setResumeFromEpoch(launch.resumeFromEpoch())
                     .setResumeCheckpointKey(nullToEmpty(launch.resumeCheckpointKey()))
-                    .setResumeCheckpointSha256(nullToEmpty(launch.resumeCheckpointSha256())));
+                    .setResumeCheckpointSha256(nullToEmpty(launch.resumeCheckpointSha256()))
+                    .setEntrypoint(nullToEmpty(launch.entrypoint()))
+                    .setConfigJson(nullToEmpty(launch.configJson()))
+                    .addAllFiles(launch.files().stream()
+                            .map(file -> tn.eniso.computehive.contracts.worker.v1.JobFile.newBuilder()
+                                    .setKey(file.key())
+                                    .setSha256(file.sha256())
+                                    .setSizeBytes(file.sizeBytes())
+                                    .setKind(tn.eniso.computehive.contracts.worker.v1.FileKind.valueOf(file.kind()))
+                                    .setName(file.name())
+                                    .build())
+                            .toList()));
         } else if (command instanceof AgentCommand.StopJob stop) {
             builder.setStop(StopJob.newBuilder()
                     .setJobId(stop.jobId())

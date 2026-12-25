@@ -1,5 +1,6 @@
 package tn.eniso.computehive.modules.machines.ws.rest;
 
+import tn.eniso.computehive.modules.machines.infra.MachineStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,6 +28,14 @@ public class MachinesController {
     @GetMapping
     public List<MachineInfo> list() {
         return machines.findAll();
+    }
+
+    @GetMapping("/available")
+    public List<AvailableMachine> available() {
+        return machines.findAll().stream()
+                .filter(machine -> machine.status() != MachineStatus.DEAD)
+                .map(AvailableMachine::of)
+                .toList();
     }
 
     @GetMapping("/{id}")

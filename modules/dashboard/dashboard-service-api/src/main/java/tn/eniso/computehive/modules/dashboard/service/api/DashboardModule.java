@@ -2,6 +2,7 @@ package tn.eniso.computehive.modules.dashboard.service.api;
 
 import tn.eniso.computehive.modules.dashboard.infra.DashboardSnapshot;
 import tn.eniso.computehive.modules.dashboard.infra.JobDetails;
+import tn.eniso.computehive.modules.dashboard.infra.MemberDashboardSnapshot;
 
 /**
  * Façade du module dashboard : son unique contrat public.
@@ -13,6 +14,9 @@ public interface DashboardModule {
 
     /** Vue d'ensemble : compteurs, machines, jobs récents, classement des consommations. */
     DashboardSnapshot snapshot();
+
+    /** Statistiques et jobs du seul utilisateur identifié par userId. */
+    MemberDashboardSnapshot memberSnapshot(String userId);
 
     /**
      * Un job et l'historique de ses tentatives.

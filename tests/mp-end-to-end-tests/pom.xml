@@ -52,12 +52,7 @@
         </dependency>
 
         <!-- Le test joue l'agent et l'utilisateur : faux agents gRPC, et les vues JSON des façades -->
-        <dependency>
-            <groupId>tn.eniso.computehive</groupId>
-            <artifactId>agent-simulator</artifactId>
-            <scope>test</scope>
-            <version>${project.version}</version>
-        </dependency>
+
         <dependency>
             <groupId>tn.eniso.computehive</groupId>
             <artifactId>jobs-infra</artifactId>
@@ -152,4 +147,45 @@
             </plugin>
         </plugins>
     </build>
+    <profiles>
+        <!-- Le simulateur d'agent est présent : le test de bout en bout est compilé normalement -->
+        <profile>
+            <id>agent-simulator-present</id>
+            <activation>
+                <file>
+                    <exists>${project.basedir}/../../agent-simulator/pom.xml</exists>
+                </file>
+            </activation>
+            <dependencies>
+                <dependency>
+                    <groupId>tn.eniso.computehive</groupId>
+                    <artifactId>agent-simulator</artifactId>
+                    <version>${project.version}</version>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+        <!-- Simulateur absent : MpEndToEndIT ne peut pas compiler, il est mis de côté -->
+        <profile>
+            <id>agent-simulator-absent</id>
+            <activation>
+                <file>
+                    <missing>${project.basedir}/../../agent-simulator/pom.xml</missing>
+                </file>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <configuration>
+                            <testExcludes>
+                                <testExclude>**/MpEndToEndIT.java</testExclude>
+                            </testExcludes>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

@@ -21,6 +21,10 @@
 
     <dependencies>
         <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <dependency>
             <groupId>tn.eniso.computehive</groupId>
             <artifactId>jobs-dal-api</artifactId>
         </dependency>

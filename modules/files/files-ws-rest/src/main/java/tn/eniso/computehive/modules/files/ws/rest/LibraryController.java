@@ -89,6 +89,10 @@ public class LibraryController {
     private static UserRef currentUser(
         Authentication authentication) {
 
+        if (authentication.getDetails() instanceof UserRef user) {
+            return user;
+        }
+
         String type = authentication.getAuthorities()
             .stream()
             .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))

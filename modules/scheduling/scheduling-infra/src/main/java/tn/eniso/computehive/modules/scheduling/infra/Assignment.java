@@ -167,7 +167,7 @@ public class Assignment {
 
     public AssignmentInfo toInfo() {
         return new AssignmentInfo(id, job, machine, attemptId, status, resumeFrom, runningSince, createdAt, endedAt,
-                endReason);
+                endReason, logTail);
     }
 
     // Accesseurs : utilisés par la couche DAL pour lire et reconstruire l'entité.

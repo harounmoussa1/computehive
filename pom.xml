@@ -18,7 +18,6 @@
         <module>drivers</module>
         <module>modules</module>
         <module>apps</module>
-        <module>agent-simulator</module>
         <module>tests</module>
     </modules>
 
@@ -432,11 +431,7 @@
                 <artifactId>app-scheduling</artifactId>
                 <version>${project.version}</version>
             </dependency>
-            <dependency>
-                <groupId>tn.eniso.computehive</groupId>
-                <artifactId>agent-simulator</artifactId>
-                <version>${project.version}</version>
-            </dependency>
+
             <dependency>
                 <groupId>tn.eniso.computehive</groupId>
                 <artifactId>diagnostics-infra</artifactId>
@@ -631,4 +626,18 @@
             </plugin>
         </plugins>
     </build>
+    <profiles>
+        <!-- Le simulateur est construit seulement si son dossier est présent -->
+        <profile>
+            <id>agent-simulator-module</id>
+            <activation>
+                <file>
+                    <exists>${project.basedir}/agent-simulator/pom.xml</exists>
+                </file>
+            </activation>
+            <modules>
+                <module>agent-simulator</module>
+            </modules>
+        </profile>
+    </profiles>
 </project>

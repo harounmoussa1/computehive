@@ -7,5 +7,7 @@ package tn.eniso.computehive.modules.jobs.infra;
 public enum JobType {
 
     /** Entraînement d'un réseau de classification de chiffres manuscrits (MNIST, PyTorch). */
-    MNIST_TRAIN
+    MNIST_TRAIN,
+    /** Code de l'utilisateur, avec datasets facultatifs. */
+    CUSTOM
 }

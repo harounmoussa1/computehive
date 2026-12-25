@@ -30,7 +30,17 @@ public record JobInfo(
         String failureReason,
         Instant submittedAt,
         Instant startedAt,
-        Instant finishedAt) {
+        Instant finishedAt,
+        JobBundle bundle) {
+
+    public JobInfo(String id, String name, JobType type, UserRef owner, JobParams params,
+                   JobRequirements requirements, JobStatus status, MachineRef machine, int currentEpoch,
+                   double progress, Double lastLoss, JobCheckpoint lastCheckpoint, Double accuracy,
+                   String failureReason, Instant submittedAt, Instant startedAt, Instant finishedAt) {
+        this(id, name, type, owner, params, requirements, status, machine, currentEpoch, progress, lastLoss,
+                lastCheckpoint, accuracy, failureReason, submittedAt, startedAt, finishedAt, null);
+    }
+
 
     /** Epoch du checkpoint officiel, {@code 0} s'il n'y en a pas : le job repart de zéro. */
     public int lastCheckpointEpoch() {

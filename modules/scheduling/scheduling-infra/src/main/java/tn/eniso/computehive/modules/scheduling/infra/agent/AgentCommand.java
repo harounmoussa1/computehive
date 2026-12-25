@@ -1,5 +1,6 @@
 package tn.eniso.computehive.modules.scheduling.infra.agent;
 
+import java.util.List;
 import tn.eniso.computehive.core.infra.util.Checks;
 
 /**
@@ -24,7 +25,17 @@ public sealed interface AgentCommand permits AgentCommand.LaunchJob, AgentComman
      */
     record LaunchJob(String commandId, String jobId, long attemptId, String jobType, int epochs,
                      double learningRate, int batchSize, int resumeFromEpoch, String resumeCheckpointKey,
-                     String resumeCheckpointSha256) implements AgentCommand {
+                     String resumeCheckpointSha256, String entrypoint, String configJson,
+                     List<LaunchFile> files) implements AgentCommand {
+
+        /** Type prédéfini : sans code ni fichiers. */
+        public LaunchJob(String commandId, String jobId, long attemptId, String jobType, int epochs,
+                         double learningRate, int batchSize, int resumeFromEpoch, String resumeCheckpointKey,
+                         String resumeCheckpointSha256) {
+            this(commandId, jobId, attemptId, jobType, epochs, learningRate, batchSize, resumeFromEpoch,
+                    resumeCheckpointKey, resumeCheckpointSha256, null, null, List.of());
+        }
+
 
         public LaunchJob {
             Checks.requireNonBlank(commandId, "commandId");
@@ -49,6 +60,9 @@ public sealed interface AgentCommand permits AgentCommand.LaunchJob, AgentComman
     }
 
     /** Motif d'un {@code StopJob} ({@code StopReason} du proto). */
+    record LaunchFile(String key, String sha256, long sizeBytes, String kind, String name) {
+    }
+
     enum StopReason {
         /** L'utilisateur a annulé le job. */
         CANCELLED,

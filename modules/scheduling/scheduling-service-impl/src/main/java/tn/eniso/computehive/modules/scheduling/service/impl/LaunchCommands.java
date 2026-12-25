@@ -1,5 +1,6 @@
 package tn.eniso.computehive.modules.scheduling.service.impl;
 
+import java.util.List;
 import tn.eniso.computehive.modules.jobs.infra.JobInfo;
 import tn.eniso.computehive.modules.scheduling.infra.Assignment;
 import tn.eniso.computehive.modules.scheduling.infra.ResumePoint;
@@ -15,7 +16,13 @@ final class LaunchCommands {
         ResumePoint resume = assignment.getResumeFrom();
         return new AgentCommand.LaunchJob(assignment.getLaunchCommandId(), job.id(), assignment.getAttemptId(),
                 job.type().name(), job.params().epochs(), job.params().learningRate(), job.params().batchSize(),
-                resume.epoch(), resume.checkpointKey(), resume.checkpointSha256());
+                resume.epoch(), resume.checkpointKey(), resume.checkpointSha256(),
+                job.bundle() == null ? null : job.bundle().entrypoint(),
+                job.bundle() == null ? null : job.bundle().config(),
+                job.bundle() == null ? List.of() : job.bundle().files().stream()
+                        .map(file -> new AgentCommand.LaunchFile(file.key(), file.sha256(), file.sizeBytes(),
+                                file.kind(), file.name()))
+                        .toList());
     }
 
     /** Point de reprise d'un job : son checkpoint officiel, ou zéro s'il n'en a pas. */

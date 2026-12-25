@@ -1,5 +1,8 @@
 package tn.eniso.computehive.modules.jobs.dal.jpa;
 
+import tn.eniso.computehive.modules.jobs.infra.JobBundle;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -108,6 +111,12 @@ class JpaJob {
     @Column(name = "finished_at")
     private Instant finishedAt;
 
+    @Column(name = "target_machine_id")
+    private String targetMachineId;
+
+    @Column(name = "bundle_json", columnDefinition = "text")
+    private String bundleJson;
+
     @Version
     private Long version;
 
@@ -127,6 +136,8 @@ class JpaJob {
         entity.batchSize = job.getParams().batchSize();
         entity.requiresGpu = job.getRequirements().gpu();
         entity.minGpuMemoryMb = job.getRequirements().minGpuMemoryMb();
+        entity.targetMachineId = job.getRequirements().machineId();
+        entity.bundleJson = writeBundle(job.getBundle());
         entity.status = job.getStatus();
         MachineRef machine = job.getMachine();
         entity.machineId = machine == null ? null : machine.id();
@@ -155,7 +166,7 @@ class JpaJob {
         job.setType(type);
         job.setOwner(new UserRef(ownerId, ownerName, ownerType));
         job.setParams(new JobParams(epochs, learningRate, batchSize));
-        job.setRequirements(new JobRequirements(requiresGpu, minGpuMemoryMb));
+        job.setRequirements(new JobRequirements(requiresGpu, minGpuMemoryMb, targetMachineId));
         job.setStatus(status);
         job.setMachine(machineId == null ? null : new MachineRef(machineId, machineName, machineType));
         job.setCurrentEpoch(currentEpoch);
@@ -169,6 +180,31 @@ class JpaJob {
         job.setStartedAt(startedAt);
         job.setFinishedAt(finishedAt);
         job.setVersion(version);
+        job.setBundle(readBundle(bundleJson));
         return job;
+    }
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    private static String writeBundle(JobBundle bundle) {
+        if (bundle == null) {
+            return null;
+        }
+        try {
+            return JSON.writeValueAsString(bundle);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("bundle cannot be serialized", e);
+        }
+    }
+
+    private static JobBundle readBundle(String json) {
+        if (json == null) {
+            return null;
+        }
+        try {
+            return JSON.readValue(json, JobBundle.class);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("stored bundle is unreadable", e);
+        }
     }
 }

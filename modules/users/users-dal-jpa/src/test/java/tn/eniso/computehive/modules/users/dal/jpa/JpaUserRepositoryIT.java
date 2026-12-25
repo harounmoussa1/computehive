@@ -12,6 +12,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import jakarta.persistence.EntityManager;
+
 import tn.eniso.computehive.modules.users.dal.api.AuditRepository;
 import tn.eniso.computehive.modules.users.dal.api.UserRepository;
 
@@ -41,6 +43,9 @@ class JpaUserRepositoryIT {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private EntityManager entityManager;
 
     private User member(String email) {
         return User.create(
@@ -148,6 +153,9 @@ class JpaUserRepositoryIT {
             "SIGNUP",
             user.id()
         ));
+
+        // JdbcTemplate ne voit pas les écritures JPA encore en attente : on force le flush.
+        entityManager.flush();
 
         Integer count = jdbc.queryForObject(
             """

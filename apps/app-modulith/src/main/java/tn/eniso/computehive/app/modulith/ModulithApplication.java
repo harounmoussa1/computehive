@@ -4,6 +4,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Import;
 import tn.eniso.computehive.drivers.brokermemory.MemoryBrokerConfiguration;
+import tn.eniso.computehive.drivers.llmollama.OllamaConfiguration;
 import tn.eniso.computehive.drivers.notiflog.LogNotifierConfiguration;
 import tn.eniso.computehive.drivers.storagelocal.LocalStorageConfiguration;
 
@@ -29,7 +30,8 @@ import tn.eniso.computehive.drivers.storagelocal.LocalStorageConfiguration;
 @Import({
         MemoryBrokerConfiguration.class,
         LogNotifierConfiguration.class,
-        LocalStorageConfiguration.class
+        LocalStorageConfiguration.class,
+        OllamaConfiguration.class
 })
 public class ModulithApplication {
 

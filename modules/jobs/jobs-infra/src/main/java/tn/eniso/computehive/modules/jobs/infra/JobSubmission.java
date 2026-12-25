@@ -13,7 +13,12 @@ import tn.eniso.computehive.core.infra.util.Checks;
  * @param requirements besoins matériels
  */
 public record JobSubmission(UserRef owner, String name, JobType type, JobParams params,
-                            JobRequirements requirements) {
+                            JobRequirements requirements, JobBundle bundle) {
+
+    public JobSubmission(UserRef owner, String name, JobType type, JobParams params, JobRequirements requirements) {
+        this(owner, name, type, params, requirements, null);
+    }
+
 
     public static final int MAX_NAME_LENGTH = 255;
 
@@ -24,5 +29,6 @@ public record JobSubmission(UserRef owner, String name, JobType type, JobParams 
         Checks.requireNonNull(type, "type");
         Checks.requireNonNull(params, "params");
         Checks.requireNonNull(requirements, "requirements");
+        Checks.require((type == JobType.CUSTOM) == (bundle != null), "code is required for CUSTOM jobs only");
     }
 }

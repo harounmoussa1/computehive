@@ -21,5 +21,13 @@ public record AssignmentInfo(
         Instant runningSince,
         Instant createdAt,
         Instant endedAt,
-        String endReason) {
+        String endReason,
+        String logTail) {
+
+    public AssignmentInfo(String id, JobRef job, MachineRef machine, long attemptId, AssignmentStatus status,
+                          ResumePoint resumeFrom, Instant runningSince, Instant createdAt, Instant endedAt,
+                          String endReason) {
+        this(id, job, machine, attemptId, status, resumeFrom, runningSince, createdAt, endedAt, endReason, null);
+    }
+
 }

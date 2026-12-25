@@ -8,11 +8,14 @@ import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import tn.eniso.computehive.core.infra.exception.NotFoundException;
 import tn.eniso.computehive.core.infra.ref.UserRef;
 import tn.eniso.computehive.core.ws.rest.ApiExceptionHandler;
 import tn.eniso.computehive.modules.dashboard.infra.DashboardSnapshot;
 import tn.eniso.computehive.modules.dashboard.infra.JobDetails;
+import tn.eniso.computehive.modules.dashboard.infra.MemberDashboardSnapshot;
 import tn.eniso.computehive.modules.dashboard.service.api.DashboardModule;
 import tn.eniso.computehive.modules.jobs.infra.JobInfo;
 import tn.eniso.computehive.modules.jobs.infra.JobParams;
@@ -79,6 +82,21 @@ class DashboardControllerTest {
                 .andExpect(jsonPath("$.job.id").value("j-1"))
                 .andExpect(jsonPath("$.attempts", hasSize(0)))
                 .andExpect(jsonPath("$.attemptsAvailable").value(false));
+    }
+
+    @Test
+    void memberEndpointUsesOnlyTheAuthenticatedUserId() throws Exception {
+        var usage = tn.eniso.computehive.modules.quotas.infra.UsageInfo.none("u-1");
+        when(dashboard.memberSnapshot("u-1")).thenReturn(
+                new MemberDashboardSnapshot(T0, Map.of(JobStatus.PENDING, 1), List.of(JOB), 0, usage,
+                        List.of(JobType.MNIST_TRAIN)));
+        var authentication = new UsernamePasswordAuthenticationToken(
+                "u-1", null, List.of(new SimpleGrantedAuthority("ROLE_MEMBER")));
+
+        mvc.perform(get("/api/dashboard/me").principal(authentication))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.jobs[0].id").value("j-1"))
+                .andExpect(jsonPath("$.usage.user.id").value("u-1"));
     }
 
     @Test

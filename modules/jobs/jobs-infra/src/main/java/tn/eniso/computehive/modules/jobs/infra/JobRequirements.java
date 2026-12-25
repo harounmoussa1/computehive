@@ -9,12 +9,19 @@ import tn.eniso.computehive.core.infra.util.Checks;
  * @param gpu            {@code true} si le job a besoin d'un GPU CUDA
  * @param minGpuMemoryMb mémoire GPU libre minimale en Mo (ignorée si {@code gpu} est faux)
  */
-public record JobRequirements(boolean gpu, long minGpuMemoryMb) {
+public record JobRequirements(boolean gpu, long minGpuMemoryMb, String machineId) {
+
+    /** Sans machine choisie : placement automatique. */
+    public JobRequirements(boolean gpu, long minGpuMemoryMb) {
+        this(gpu, minGpuMemoryMb, null);
+    }
+
 
     public static final JobRequirements CPU = new JobRequirements(false, 0);
 
     public JobRequirements {
         Checks.require(minGpuMemoryMb >= 0, "requirements.minGpuMemoryMb must not be negative");
+        machineId = machineId == null || machineId.isBlank() ? null : machineId;
     }
 
     public static JobRequirements gpu(long minGpuMemoryMb) {
