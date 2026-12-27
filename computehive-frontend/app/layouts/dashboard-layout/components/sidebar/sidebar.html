@@ -1,0 +1,13 @@
+<aside>
+  <a class="brand" routerLink="/dashboard">ComputeHive<small>Espace de travail</small></a>
+  <nav aria-label="Navigation principale">
+    <a routerLink="/dashboard" routerLinkActive="actif" [routerLinkActiveOptions]="{exact:true}">Vue d’ensemble</a>
+    @if (auth.isAdmin()) { <a routerLink="/users" routerLinkActive="actif">Utilisateurs</a> }
+    <a routerLink="/jobs" routerLinkActive="actif">Tâches</a>
+    <a routerLink="/machines" routerLinkActive="actif">Machines</a>
+    <a routerLink="/files" routerLinkActive="actif">Bibliothèque</a>
+    <a routerLink="/quotas" routerLinkActive="actif">Quotas</a>
+    @if (auth.isAdmin() || auth.currentUser()?.diagnosticsAllowed) { <a routerLink="/diagnostics" routerLinkActive="actif">Diagnostics</a> }
+    <a routerLink="/scheduling" routerLinkActive="actif">Planification</a>
+  </nav>
+</aside>

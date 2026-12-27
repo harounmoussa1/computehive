@@ -1,1 +1,4 @@
-<header class="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3 sm:px-8"><div><p class="text-xs font-semibold uppercase tracking-wider text-slate-400">ComputeHive</p><p class="text-sm font-semibold text-slate-800">{{auth.currentUser()?.name}} <span class="ml-1 text-xs font-normal text-slate-400">· {{auth.currentUser()?.role}}</span></p></div><button class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50" (click)="logout()" [disabled]="auth.loading()">Déconnexion</button></header>
+<header class="topbar">
+  <div class="topbar-context"><span>WORKSPACE</span><b>/</b><strong>Overview & operations</strong></div>
+  <div class="topbar-user"><span class="user-avatar">{{ (auth.currentUser()?.name || 'C').slice(0,1).toUpperCase() }}</span><div class="user-meta"><b>{{auth.currentUser()?.name || 'Utilisateur'}}</b><small>{{auth.currentUser()?.role || 'MEMBER'}}</small></div><span class="topbar-divider"></span><button class="logout-button" (click)="logout()" [disabled]="auth.loading()">Déconnexion <span>↗</span></button></div>
+</header>

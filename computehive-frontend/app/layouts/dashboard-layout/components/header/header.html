@@ -1,0 +1,4 @@
+<header>
+  <span>{{ auth.currentUser()?.name }}, {{ auth.isAdmin() ? 'Administrateur' : 'Membre' }}</span>
+  <button type="button" (click)="logout()" [disabled]="auth.loading()">Déconnexion</button>
+</header>
