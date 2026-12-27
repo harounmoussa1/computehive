@@ -1,3 +1,4 @@
+import { downloadJobResult } from '../../service/result-download';
 import { AppIcon } from '../../../../shared/components/app-icon/app-icon';
 import { JobStatusComponent } from '../../../../shared/components/job-status/job-status';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
@@ -25,9 +26,9 @@ export class JobsListComponent implements OnInit {
  readonly missingRequirements = computed(() => !!this.selectedCode() && !this.selectedCode()!.entries.includes('requirements.txt'));
  toggleForm() { this.showForm.update(v => !v); }
  ngOnInit() { this.vm.load(); this.filesApi.getAll().subscribe({ next: files => { this.codeFiles.set(files.filter(f => f.kind === 'CODE')); this.datasetFiles.set(files.filter(f => f.kind === 'DATASET')); }, error: () => this.filesError.set(true) }); }
- downloadResult(jobId: string, jobName: string) {
+ downloadResult(jobId: string, fileName?: string | null) {
   this.jobsApi.downloadResult(jobId).subscribe({
-   next: blob => { const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = `result-${jobName || jobId}.bin`; link.click(); URL.revokeObjectURL(url); },
+   next: response => { try { downloadJobResult(response, fileName); } catch { this.vm.error.set('Nom original du résultat indisponible.'); } },
    error: () => this.vm.error.set('Le résultat est indisponible. Vérifiez que le job est terminé et qu’un artefact a été publié.')
   });
  }

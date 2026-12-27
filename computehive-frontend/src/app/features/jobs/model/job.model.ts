@@ -8,7 +8,7 @@ export interface Job {
   machine?: { id: string; name: string; type?: string } | null; currentEpoch: number; progress: number;
   lastLoss?: number | null; accuracy?: number | null; failureReason?: string | null;
   submittedAt: string; startedAt?: string | null; finishedAt?: string | null;
-  result?: { key: string; sha256: string; sizeBytes: number } | null;
+  result?: { key: string; sha256: string; sizeBytes: number; fileName?: string | null } | null;
 }
 export interface SubmitJobRequest {
   name: string; type: JobType; params: JobParams; requirements: JobRequirements;

@@ -1,3 +1,4 @@
+import { downloadJobResult } from '../../service/result-download';
 import { AppIcon } from '../../../../shared/components/app-icon/app-icon';
 import { JobStatusComponent } from '../../../../shared/components/job-status/job-status';
 import { Component, OnInit, inject, signal } from '@angular/core';
@@ -12,9 +13,9 @@ import { httpErrorMessage } from '../../../../shared/utils/http-error';
 export class JobDetailsComponent implements OnInit {
  private readonly route=inject(ActivatedRoute); private readonly api=inject(DashboardApiService); private readonly jobsApi=inject(JobsApiService); private readonly auth=inject(AuthUiModuleService);
  readonly data=signal<JobDetails|null>(null); readonly error=signal<string|null>(null);
- downloadResult(id: string, name: string) {
+ downloadResult(id: string, fileName?: string | null) {
   this.jobsApi.downloadResult(id).subscribe({
-   next: blob => { const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = `result-${name || id}.bin`; link.click(); URL.revokeObjectURL(url); },
+   next: response => { try { downloadJobResult(response, fileName); } catch { this.error.set('Nom original du résultat indisponible.'); } },
    error: () => this.error.set('Le résultat est indisponible. Vérifiez que le job est terminé et qu’un artefact a été publié.')
   });
  }

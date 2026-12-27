@@ -130,6 +130,9 @@ class JpaJob {
     @Column(name = "result_size_bytes")
     private Long resultSizeBytes;
 
+    @Column(name = "result_file_name", length = 255)
+    private String resultFileName;
+
     @Version
     private Long version;
 
@@ -156,6 +159,7 @@ class JpaJob {
         entity.resultKey = result == null ? null : result.key();
         entity.resultSha256 = result == null ? null : result.sha256();
         entity.resultSizeBytes = result == null ? null : result.sizeBytes();
+        entity.resultFileName = result == null ? null : result.fileName();
         entity.status = job.getStatus();
         MachineRef machine = job.getMachine();
         entity.machineId = machine == null ? null : machine.id();
@@ -186,7 +190,7 @@ class JpaJob {
         job.setParams(new JobParams(epochs, learningRate, batchSize));
         job.setRequirements(new JobRequirements(requiresGpu, minGpuMemoryMb, targetMachineId,
                 maxRuntimeSeconds));
-        job.setResult(resultKey == null ? null : new JobResult(resultKey, resultSha256, resultSizeBytes));
+        job.setResult(resultKey == null ? null : new JobResult(resultKey, resultSha256, resultSizeBytes, resultFileName));
         job.setStatus(status);
         job.setMachine(machineId == null ? null : new MachineRef(machineId, machineName, machineType));
         job.setCurrentEpoch(currentEpoch);

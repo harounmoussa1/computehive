@@ -2,6 +2,7 @@ package tn.eniso.computehive.modules.jobs.ws.rest;
 
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.MediaType;
 import tn.eniso.computehive.extensions.files.api.FileKey;
 import tn.eniso.computehive.extensions.files.api.FileStore;
@@ -89,8 +90,13 @@ public class JobsController {
         StoredFile stored = store.find(key)
             .orElseThrow(() -> new NotFoundException("Result of job", id));
 
+        String filename = job.result().fileName();
+        if (filename == null || filename.isBlank()) {
+            filename = "result-" + job.id() + ".bin";
+        }
         return ResponseEntity.ok()
-            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"result-" + job.id() + ".bin\"")
+            .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                .filename(filename, java.nio.charset.StandardCharsets.UTF_8).build().toString())
             .header("X-File-Sha256", stored.sha256())
             .contentType(MediaType.APPLICATION_OCTET_STREAM)
             .contentLength(stored.sizeBytes())

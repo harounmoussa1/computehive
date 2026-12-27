@@ -127,7 +127,11 @@ final class ProtoTranslator {
 
             outcome == FinishedReport.Outcome.SUCCEEDED
                 ? finished.getResultSizeBytes()
-                : 0
+                : 0,
+
+            outcome == FinishedReport.Outcome.SUCCEEDED
+                ? emptyToNull(finished.getResultFileName())
+                : null
         );
 
     }

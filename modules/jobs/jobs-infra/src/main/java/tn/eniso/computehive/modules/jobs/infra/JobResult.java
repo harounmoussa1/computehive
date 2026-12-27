@@ -7,7 +7,11 @@ import tn.eniso.computehive.core.infra.util.Checks;
  *
  * @param key    clé du fichier dans {@code file-storage} (son SHA-256)
  */
-public record JobResult(String key, String sha256, long sizeBytes) {
+public record JobResult(String key, String sha256, long sizeBytes, String fileName) {
+
+    public JobResult(String key, String sha256, long sizeBytes) {
+        this(key, sha256, sizeBytes, null);
+    }
 
     public JobResult {
         Checks.requireNonBlank(key, "result.key");

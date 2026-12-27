@@ -13,12 +13,21 @@ public record FinishedReport(
     String logTail,
     String resultKey,
     String resultSha256,
-    long resultSizeBytes
+    long resultSizeBytes,
+    String resultFileName
 ) {
 
     public FinishedReport {
         Checks.requireNonBlank(jobId, "jobId");
         Checks.requireNonNull(outcome, "outcome");
+    }
+
+    /** Compatibilité avec les rapports sans nom de fichier. */
+    public FinishedReport(String jobId, long attemptId, Outcome outcome, Double accuracy,
+                          String error, int lastCheckpointEpoch, String logTail,
+                          String resultKey, String resultSha256, long resultSizeBytes) {
+        this(jobId, attemptId, outcome, accuracy, error, lastCheckpointEpoch, logTail,
+                resultKey, resultSha256, resultSizeBytes, null);
     }
 
     /**

@@ -9,5 +9,5 @@ export class JobsApiService {
   getById(id: string) { return this.http.get<Job>(`${this.url}/${encodeURIComponent(id)}`, { withCredentials: true }); }
   submit(request: SubmitJobRequest) { return this.http.post<Job>(this.url, request, { withCredentials: true }); }
   cancel(id: string) { return this.http.delete<Job>(`${this.url}/${encodeURIComponent(id)}`, { withCredentials: true }); }
-  downloadResult(id: string) { return this.http.get(`${this.url}/${encodeURIComponent(id)}/result`, { responseType: 'blob', withCredentials: true }); }
+  downloadResult(id: string) { return this.http.get(`${this.url}/${encodeURIComponent(id)}/result`, { responseType: 'blob', observe: 'response', withCredentials: true }); }
 }

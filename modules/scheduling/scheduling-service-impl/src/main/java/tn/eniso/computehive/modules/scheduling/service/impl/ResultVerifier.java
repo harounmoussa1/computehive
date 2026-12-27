@@ -52,6 +52,17 @@ public class ResultVerifier {
             throw new ValidationException("result " + key + " has " + stored.sizeBytes() + " bytes, "
                     + report.resultSizeBytes() + " announced");
         }
-        return new JobResult(key.sha256(), key.sha256(), stored.sizeBytes());
+        return new JobResult(key.sha256(), key.sha256(), stored.sizeBytes(), safeFileName(report.resultFileName()));
+    }
+
+    private static String safeFileName(String name) {
+        if (name == null || name.isBlank()) return null;
+        String base = name.replace('\\', '/');
+        base = base.substring(base.lastIndexOf('/') + 1);
+        if (base.isBlank() || base.equals(".") || base.equals("..") || base.length() > 255
+                || base.chars().anyMatch(c -> c < 32 || c == 127)) {
+            throw new ValidationException("invalid result file name");
+        }
+        return base;
     }
 }
