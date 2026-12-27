@@ -1,20 +1,17 @@
 <aside class="sidebar">
-  <a routerLink="/dashboard" class="brand">
-    <span class="brand-mark">CH</span><span class="brand-name">Compute<span>Hive</span><small>COMPUTE WORKSPACE</small></span>
-  </a>
-  <div class="nav-caption">WORKSPACE</div>
-  <nav class="nav-list">
-    <a routerLink="/dashboard" routerLinkActive="nav-active" [routerLinkActiveOptions]="{exact:true}" class="nav-link"><span class="nav-icon">◫</span>Overview</a>
-    <a routerLink="/jobs" routerLinkActive="nav-active" class="nav-link"><span class="nav-icon">▤</span>Jobs<span class="nav-trailing">›</span></a>
-    <a routerLink="/files" routerLinkActive="nav-active" class="nav-link"><span class="nav-icon">▣</span>Library</a>
-    <a routerLink="/scheduling" routerLinkActive="nav-active" class="nav-link"><span class="nav-icon">⌁</span>Scheduling</a>
-    @if (auth.isAdmin() || auth.currentUser()?.diagnosticsAllowed){<a routerLink="/diagnostics" routerLinkActive="nav-active" class="nav-link"><span class="nav-icon">⌕</span>Diagnostics</a>}
+  <a routerLink="/dashboard" class="brand" aria-label="ComputeHive — Tableau de bord"><span class="brand-mark"><app-icon name="dashboard" [size]="23"/></span><span class="brand-name">ComputeHive<small>ESPACE DE CALCUL</small></span></a>
+  <div class="nav-caption">ESPACE DE TRAVAIL</div>
+  <nav class="nav-list" aria-label="Espace de travail">
+    <a routerLink="/dashboard" routerLinkActive="nav-active" [routerLinkActiveOptions]="{exact:true}" class="nav-link"><app-icon name="dashboard"/>Tableau de bord</a>
+    <a routerLink="/jobs" routerLinkActive="nav-active" class="nav-link"><app-icon name="jobs"/>Jobs</a>
+    <a routerLink="/files" routerLinkActive="nav-active" class="nav-link"><app-icon name="files"/>Fichiers</a>
+    <a routerLink="/scheduling" routerLinkActive="nav-active" class="nav-link"><app-icon name="scheduling"/>Planification</a>
+    @if (auth.isAdmin() || auth.currentUser()?.diagnosticsAllowed){<a routerLink="/diagnostics" routerLinkActive="nav-active" class="nav-link"><app-icon name="diagnostics"/>Diagnostics</a>}
   </nav>
   <div class="nav-caption infrastructure-caption">INFRASTRUCTURE</div>
-  <nav class="nav-list">
-    @if (auth.isAdmin()){<a routerLink="/machines" routerLinkActive="nav-active" class="nav-link"><span class="nav-icon">▦</span>Machines</a>}
-    <a routerLink="/quotas" routerLinkActive="nav-active" class="nav-link"><span class="nav-icon">◴</span>Usage & quotas</a>
-    @if (auth.isAdmin()){<a routerLink="/users" routerLinkActive="nav-active" class="nav-link"><span class="nav-icon">♙</span>Users</a>}
+  <nav class="nav-list" aria-label="Infrastructure">
+    @if (auth.isAdmin()){<a routerLink="/machines" routerLinkActive="nav-active" class="nav-link"><app-icon name="machines"/>Machines</a>}
+    <a routerLink="/quotas" routerLinkActive="nav-active" class="nav-link"><app-icon name="quotas"/>Utilisation et quotas</a>
+    @if (auth.isAdmin()){<a routerLink="/users" routerLinkActive="nav-active" class="nav-link"><app-icon name="users"/>Utilisateurs</a>}
   </nav>
-  <div class="sidebar-bottom"><div class="connection-indicator"><span></span><div><b>Workspace active</b><small>ComputeHive platform</small></div></div><div class="sidebar-version">COMPUTEHIVE · CONTROL CENTER</div></div>
 </aside>

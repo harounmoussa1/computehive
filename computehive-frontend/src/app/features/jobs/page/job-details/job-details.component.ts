@@ -1,3 +1,5 @@
+import { AppIcon } from '../../../../shared/components/app-icon/app-icon';
+import { JobStatusComponent } from '../../../../shared/components/job-status/job-status';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -6,7 +8,7 @@ import { JobsApiService } from '../../service/jobs-api.service';
 import { AuthUiModuleService } from '../../../auth/auth-ui-module.service';
 import { JobDetails } from '../../../dashboard/model/dashboard.model';
 import { httpErrorMessage } from '../../../../shared/utils/http-error';
-@Component({ selector: 'app-job-details', standalone: true, imports: [DatePipe, DecimalPipe, RouterLink], templateUrl: './job-details.component.html' })
+@Component({ selector: 'app-job-details', standalone: true, imports: [DatePipe, DecimalPipe, RouterLink, AppIcon, JobStatusComponent], templateUrl: './job-details.component.html' })
 export class JobDetailsComponent implements OnInit {
  private readonly route=inject(ActivatedRoute); private readonly api=inject(DashboardApiService); private readonly jobsApi=inject(JobsApiService); private readonly auth=inject(AuthUiModuleService);
  readonly data=signal<JobDetails|null>(null); readonly error=signal<string|null>(null);

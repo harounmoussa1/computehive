@@ -1,29 +1,37 @@
 @import "tailwindcss";
-
-
 html { color-scheme: light; }
-body { margin: 0; background: #f8fafc; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-.nav-link { @apply block whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-white/5 hover:text-white; }
-.nav-active { @apply bg-cyan-400/10 text-cyan-300; }
-
-.page-shell { @apply space-y-6; }
-.page-heading { @apply flex flex-wrap items-end justify-between gap-4; }
-.page-heading h1 { @apply mt-1 text-3xl font-bold tracking-tight text-slate-950; }
-.page-heading p:not(.eyebrow) { @apply mt-1 text-sm text-slate-500; }
-.eyebrow { @apply text-xs font-bold uppercase tracking-[.18em] text-cyan-700; }
-.state { @apply p-8 text-center text-sm text-slate-500; }
-.alert-error { @apply rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700; }
-.btn-primary { @apply rounded-lg bg-slate-950 px-3 py-2 text-xs font-semibold text-white hover:bg-cyan-800 disabled:cursor-not-allowed disabled:opacity-50; }
-.btn-secondary { @apply rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50; }
-.btn-danger { @apply rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50; }
-.status-pill { @apply inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700; }
-.data-table { @apply w-full text-left text-sm; }
-.data-table th { @apply whitespace-nowrap bg-slate-50 px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500; }
-.data-table td { @apply border-t border-slate-100 px-4 py-3 align-middle text-slate-700; }
-.data-table td small { @apply mt-1 block max-w-56 truncate text-xs text-slate-400; }
-.form-panel { @apply space-y-4 rounded-2xl border border-slate-200 bg-white p-5; }
-.form-panel h2 { @apply text-lg font-bold text-slate-900; }
-.form-panel label { @apply flex flex-col gap-1.5 text-xs font-semibold text-slate-600; }
-.form-panel input:not([type=checkbox]), .form-panel select { @apply min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-900 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100; }
-.form-grid { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
-
+body { margin:0; background:#f8fafc; color:#0f172a; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+:focus-visible { outline:2px solid #334155; outline-offset:3px; }
+.page-shell { display:grid; gap:20px; }
+.page-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; }
+.page-heading h1 { margin:0; font-size:clamp(26px,3vw,34px); font-weight:700; letter-spacing:-.04em; color:#0f172a; }
+.page-heading p:not(.eyebrow) { margin:4px 0 0; color:#475569; font-size:14px; }
+.page-actions,.flex.gap-2 { display:flex; flex-wrap:wrap; gap:8px; }
+.eyebrow { color:#475569; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; }
+.state { padding:28px; text-align:center; color:#475569; }
+.alert-error { border:1px solid #fecaca; border-radius:12px; background:#fef2f2; padding:14px; color:#991b1b; font-size:14px; }
+.btn-primary,.btn-secondary,.btn-danger { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid transparent; border-radius:10px; padding:9px 14px; font-size:14px; font-weight:600; text-decoration:none; transition:background .15s,border-color .15s; }
+.btn-primary { background:#1e293b; color:white; } .btn-primary:hover { background:#334155; }
+.btn-secondary { background:white; color:#334155; border-color:#cbd5e1; } .btn-secondary:hover { background:#f1f5f9; }
+.btn-danger { background:white; color:#991b1b; border-color:#fecaca; } .btn-danger:hover { background:#fef2f2; }
+button:disabled { cursor:not-allowed; opacity:.55; }
+.job-status,.status-pill { display:inline-flex; align-items:center; gap:5px; border:1px solid #cbd5e1; border-radius:999px; padding:4px 9px; background:#f1f5f9; color:#334155; font-size:12px; font-weight:700; white-space:nowrap; }
+.job-status[data-status="DONE"],.job-status[data-status="COMPLETED"] { background:#f0fdf4; border-color:#bbf7d0; color:#166534; }
+.job-status[data-status="FAILED"] { background:#fef2f2; border-color:#fecaca; color:#991b1b; }
+.job-status[data-status="CANCELLED"],.job-status[data-status="CANCELED"] { background:#fffbeb; border-color:#fde68a; color:#92400e; }
+.job-status[data-status="RUNNING"] { background:#eff6ff; border-color:#bfdbfe; color:#1e40af; }
+.data-table { width:100%; text-align:left; font-size:14px; }
+.data-table th { white-space:nowrap; background:#f8fafc; padding:12px 16px; color:#475569; font-size:11px; font-weight:700; text-transform:uppercase; }
+.data-table td { border-top:1px solid #e2e8f0; padding:12px 16px; vertical-align:middle; color:#334155; }
+.data-table td small { display:block; margin-top:4px; max-width:224px; overflow:hidden; text-overflow:ellipsis; color:#475569; font-size:12px; }
+.job-link { color:#334155; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.form-panel { display:grid; gap:16px; border:1px solid #e2e8f0; border-radius:16px; background:white; padding:20px; }
+.form-panel h2 { font-size:19px; font-weight:700; color:#0f172a; }
+.form-panel label { display:flex; flex-direction:column; gap:6px; color:#334155; font-size:13px; font-weight:600; }
+.form-panel input:not([type=checkbox]):not([type=radio]),.form-panel select { min-height:40px; border:1px solid #cbd5e1; border-radius:9px; background:white; padding:0 12px; color:#0f172a; font-size:14px; font-weight:400; }
+.form-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); }
+.upload-zone { border:2px dashed #cbd5e1; border-radius:14px; padding:24px; text-align:center; background:#f8fafc; }
+.upload-zone.dragging { border-color:#334155; background:#e2e8f0; }
+.upload-zone p { color:#475569; font-size:14px; margin:8px 0; }
+.upload-progress { width:100%; height:10px; accent-color:#334155; }
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;}}

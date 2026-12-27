@@ -1,25 +1,11 @@
 <main class="overview">
-  <section class="welcome-panel">
-    <div class="welcome-copy">
-      <div class="eyebrow"><span class="live-dot"></span> COMPUTEHIVE / WORKSPACE</div>
-      <h1>Votre puissance de calcul,<br><span>en un seul endroit.</span></h1>
-      <p>Suivez vos entraînements, surveillez les ressources et retrouvez vos résultats depuis votre espace de travail.</p>
-      <div class="welcome-actions">
-        <a routerLink="/jobs" class="primary-action">Explorer mes jobs <span>↗</span></a>
-        <a routerLink="/files" class="secondary-action">Ouvrir la bibliothèque</a>
-      </div>
-    </div>
-    <div class="welcome-art" aria-hidden="true">
-      <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-      <div class="core-chip"><span class="chip-symbol">⌘</span><b>CH</b><small>COMPUTE CORE</small></div>
-      <span class="orbit-node node-one">GPU</span><span class="orbit-node node-two">AI</span><span class="orbit-node node-three">CPU</span>
-    </div>
-    <div class="welcome-footer"><span>Connecté en tant que <b>{{ auth.currentUser()?.name || 'utilisateur' }}</b></span><span class="role-tag">{{ auth.currentUser()?.role || 'MEMBER' }}</span></div>
-  </section>
+  <div class="page-heading"><div><h1>Tableau de bord</h1><p>Suivez vos jobs et les ressources de calcul.</p></div>
+    <div class="page-actions"><a routerLink="/jobs" class="btn-primary"><app-icon name="jobs"/> Voir les jobs</a><a routerLink="/files" class="btn-secondary"><app-icon name="files"/> Fichiers</a></div>
+  </div>
 
   <div class="section-heading">
     <div><p class="section-kicker">VUE D'ENSEMBLE</p><h2>Activité de la plateforme</h2></div>
-    <button class="refresh-button" type="button" (click)="dashboard.load()" [disabled]="dashboard.loading()"><span>↻</span> Actualiser</button>
+    <button class="refresh-button" type="button" (click)="dashboard.load()" aria-label="Actualiser le tableau de bord" [disabled]="dashboard.loading()"><app-icon name="refresh"/> Actualiser</button>
   </div>
 
   @if (dashboard.loading() && !dashboard.snapshot()) {
@@ -29,10 +15,10 @@
 
   @if (dashboard.snapshot(); as data) {
     <section class="metrics-grid">
-      <article class="metric-card metric-primary"><div class="metric-top"><span>Jobs au total</span><span class="metric-icon">▤</span></div><strong>{{ data.jobs.length + data.hiddenFinishedJobs }}</strong><small>Dans votre espace</small></article>
-      <article class="metric-card"><div class="metric-top"><span>En cours</span><span class="metric-icon green">◉</span></div><strong>{{ data.jobsByStatus['RUNNING'] || 0 }}</strong><small>Exécutions actives</small></article>
-      <article class="metric-card"><div class="metric-top"><span>En attente</span><span class="metric-icon amber">◷</span></div><strong>{{ data.jobsByStatus['PENDING'] || 0 }}</strong><small>Jobs à planifier</small></article>
-      <article class="metric-card"><div class="metric-top"><span>Terminés</span><span class="metric-icon blue">✓</span></div><strong>{{ data.jobsByStatus['DONE'] || 0 }}</strong><small>Entraînements réussis</small></article>
+      <article class="metric-card metric-primary"><div class="metric-top"><span>Jobs au total</span><span class="metric-icon"><app-icon name="jobs"/></span></div><strong>{{ data.jobs.length + data.hiddenFinishedJobs }}</strong><small>Dans votre espace</small></article>
+      <article class="metric-card"><div class="metric-top"><span>En cours</span><span class="metric-icon green"><app-icon name="running"/></span></div><strong>{{ data.jobsByStatus['RUNNING'] || 0 }}</strong><small>Exécutions actives</small></article>
+      <article class="metric-card"><div class="metric-top"><span>En attente</span><span class="metric-icon amber"><app-icon name="clock"/></span></div><strong>{{ data.jobsByStatus['PENDING'] || 0 }}</strong><small>Jobs à planifier</small></article>
+      <article class="metric-card"><div class="metric-top"><span>Terminés</span><span class="metric-icon blue"><app-icon name="done"/></span></div><strong>{{ data.jobsByStatus['DONE'] || 0 }}</strong><small>Entraînements réussis</small></article>
     </section>
 
     @if (dashboard.isAdminSnapshot(data)) {
@@ -63,7 +49,7 @@
           <tbody>
           @for (job of data.jobs.slice(0, 6); track job.id) {
             <tr><td><a [routerLink]="['/jobs', job.id]" class="job-link">{{ job.name }}</a><small class="job-id">{{ job.id }}</small></td>
-              <td><span class="status" [attr.data-status]="job.status">{{ job.status }}</span></td>
+              <td><app-job-status [status]="job.status"/></td>
               <td><div class="progress-cell"><div class="progress-track"><span [style.width.%]="job.progress"></span></div><small>{{ job.progress | number:'1.0-0' }}% · epoch {{ job.currentEpoch }}</small></div></td>
               <td>{{ job.machine?.name || 'En attente' }}</td><td>{{ job.submittedAt | date:'mediumDate' }}</td>
             </tr>
@@ -73,9 +59,9 @@
       </div>
     </section>
     <section class="quick-links">
-      <a routerLink="/jobs"><span class="quick-icon">＋</span><span><b>Créer un job</b><small>Démarrer un nouvel entraînement</small></span><i>↗</i></a>
-      <a routerLink="/files"><span class="quick-icon violet">▣</span><span><b>Bibliothèque</b><small>Gérer code et datasets</small></span><i>↗</i></a>
-      <a routerLink="/diagnostics"><span class="quick-icon amber">⌁</span><span><b>Diagnostics</b><small>Comprendre les échecs</small></span><i>↗</i></a>
+      <a routerLink="/jobs"><span class="quick-icon"><app-icon name="plus"/></span><span><b>Voir les jobs</b><small>Démarrer un nouvel entraînement</small></span><i><app-icon name="arrow"/></i></a>
+      <a routerLink="/files"><span class="quick-icon"><app-icon name="files"/></span><span><b>Fichiers</b><small>Gérer code et datasets</small></span><i><app-icon name="arrow"/></i></a>
+      <a routerLink="/diagnostics"><span class="quick-icon"><app-icon name="diagnostics"/></span><span><b>Diagnostics</b><small>Comprendre les échecs</small></span><i><app-icon name="arrow"/></i></a>
     </section>
   }
 </main>

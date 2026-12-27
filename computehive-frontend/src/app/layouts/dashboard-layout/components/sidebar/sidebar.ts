@@ -1,2 +1,2 @@
-import { Component, inject } from '@angular/core'; import { RouterLink, RouterLinkActive } from '@angular/router'; import { AuthUiModuleService } from '../../../../features/auth/auth-ui-module.service';
-@Component({selector:'app-sidebar',standalone:true,imports:[RouterLink,RouterLinkActive],templateUrl:'./sidebar.html',styleUrl:'./sidebar.scss'}) export class Sidebar {readonly auth=inject(AuthUiModuleService);}
+import { Component, inject } from '@angular/core'; import { RouterLink, RouterLinkActive } from '@angular/router'; import { AppIcon } from '../../../../shared/components/app-icon/app-icon'; import { AuthUiModuleService } from '../../../../features/auth/auth-ui-module.service';
+@Component({selector:'app-sidebar',standalone:true,imports:[RouterLink,RouterLinkActive,AppIcon],templateUrl:'./sidebar.html',styleUrl:'./sidebar.scss'}) export class Sidebar {readonly auth=inject(AuthUiModuleService);}

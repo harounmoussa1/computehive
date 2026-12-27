@@ -1,1 +1,26 @@
-<section class="page-shell"><div class="page-heading"><div><p class="eyebrow">Stockage</p><h1>Bibliothèque</h1><p>Archives ZIP de code et datasets associés à vos jobs.</p></div><button class="btn-secondary" (click)="vm.load()">Actualiser</button></div><div class="form-panel"><h2>Importer une archive</h2><div class="flex flex-wrap items-end gap-3"><label>Catégorie<select #kind (change)="setKind(kind.value)"><option value="CODE">Code</option><option value="DATASET">Dataset</option></select></label><label class="min-w-64 flex-1">Archive ZIP<input type="file" accept=".zip,application/zip" (change)="onFile($event)" /></label></div><p class="mt-2 text-xs text-slate-500">Le backend attend le contenu ZIP brut sur POST /api/library/&#123;kind&#125;/&#123;name&#125;, pas un formulaire multipart.</p>@if (vm.saving()){<p class="mt-2 text-sm text-cyan-700">Envoi en cours…</p>}</div>@if (vm.error()){<div class="alert-error">{{vm.error()}}</div>}@if (vm.loading()){<p class="state">Chargement…</p>}@else {<div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table class="data-table"><thead><tr><th>Fichier</th><th>Type</th><th>Taille</th><th>Entrées</th><th>Importé le</th><th></th></tr></thead><tbody>@for (f of vm.items(); track f.id){<tr><td><strong>{{f.name}}</strong><small>{{f.sha256}}</small></td><td>{{f.kind}}</td><td>{{(f.sizeBytes/1024/1024)|number:'1.1-2'}} MB</td><td>{{f.entryCount}}</td><td>{{f.uploadedAt|date:'short'}}</td><td><button class="btn-danger" (click)="remove(f)">Supprimer</button></td></tr>}@empty {<tr><td colspan="6" class="state">Aucun fichier dans la bibliothèque.</td></tr>}</tbody></table></div>}</section>
+<section class="page-shell">
+ <div class="page-heading"><div><h1>Fichiers</h1><p>Gérez les archives de code et les datasets associés aux jobs.</p></div>
+ <button type="button" class="btn-secondary" (click)="vm.load()" [disabled]="vm.loading() || vm.saving()" aria-label="Actualiser les fichiers"><app-icon name="refresh"/> Actualiser</button></div>
+ <section class="form-panel" aria-labelledby="import-title">
+  <h2 id="import-title">Importer une archive</h2>
+  <label>Catégorie<select #kind [disabled]="vm.saving()" (change)="setKind(kind.value)"><option value="CODE">Code</option><option value="DATASET">Dataset</option></select></label>
+  <div class="upload-zone" [class.dragging]="dragging()" (dragover)="drag($event)" (dragleave)="dragging.set(false)" (drop)="drop($event)">
+   <app-icon name="archive" [size]="32"/>
+   <p>Glissez une archive ZIP ici ou sélectionnez un fichier.</p>
+   <p>Format : .zip · Taille maximale côté client : 100 Mo</p>
+   <input #picker type="file" accept=".zip,application/zip" hidden (change)="onFile($event)" [disabled]="vm.saving()"/>
+   <button type="button" class="btn-secondary" (click)="picker.click()" [disabled]="vm.saving()" aria-label="Choisir une archive ZIP"><app-icon name="files"/> Choisir un fichier</button>
+  </div>
+  @if(selected(); as file){<p>{{file.name}} · {{file.size/1024/1024 | number:'1.1-2'}} Mo</p>}
+  @if(validation()){<p class="alert-error" role="alert">{{validation()}}</p>}
+  <p>Le serveur reçoit une archive ZIP brute. Son traitement dépend de la configuration du backend.</p>
+  <button type="button" class="btn-primary" (click)="upload()" [disabled]="!selected() || vm.saving()" aria-label="Importer une archive"><app-icon name="upload"/> {{vm.saving() ? 'Import en cours…' : 'Importer une archive'}}</button>
+  @if(vm.saving()){<progress class="upload-progress" max="100" [value]="vm.progress()" aria-label="Progression de l’import"></progress><span aria-live="polite">{{vm.progress()}} %</span>}
+ </section>
+ @if(vm.error()){<div class="alert-error" role="alert">{{vm.error()}}</div>}
+ @if(vm.loading()){<p class="state" role="status">Chargement des fichiers…</p>}
+ @else{<div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table class="data-table"><thead><tr><th>Fichier</th><th>Type</th><th>Taille</th><th>Entrées</th><th>Importé le</th><th>Actions</th></tr></thead><tbody>
+ @for(f of vm.items(); track f.id){<tr><td><strong>{{f.name}}</strong><small>{{f.sha256}}</small></td><td>{{f.kind}}</td><td>{{f.sizeBytes/1024/1024 | number:'1.1-2'}} Mo</td><td>{{f.entryCount}}</td><td>{{f.uploadedAt|date:'short'}}</td><td><button type="button" class="btn-danger" (click)="remove(f)" [attr.aria-label]="'Supprimer ' + f.name"><app-icon name="delete"/> Supprimer</button></td></tr>}
+ @empty{<tr><td colspan="6" class="state">Aucun fichier pour le moment.</td></tr>}
+ </tbody></table></div>}
+</section>

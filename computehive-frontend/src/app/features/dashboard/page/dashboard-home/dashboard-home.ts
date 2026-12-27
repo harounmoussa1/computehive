@@ -4,9 +4,10 @@ import { interval } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { DashboardUiModuleService } from '../../dashboard-ui-module.service';
-import { AuthUiModuleService } from '../../../auth/auth-ui-module.service';
-@Component({ selector: 'app-dashboard-home', standalone: true, imports: [RouterLink, DatePipe, DecimalPipe], templateUrl: './dashboard-home.html', styleUrl: './dashboard-home.scss' })
+import { AppIcon } from '../../../../shared/components/app-icon/app-icon';
+import { JobStatusComponent } from '../../../../shared/components/job-status/job-status';
+@Component({ selector: 'app-dashboard-home', standalone: true, imports: [RouterLink, DatePipe, DecimalPipe, AppIcon, JobStatusComponent], templateUrl: './dashboard-home.html', styleUrl: './dashboard-home.scss' })
 export class DashboardHome implements OnInit {
- readonly dashboard = inject(DashboardUiModuleService); readonly auth = inject(AuthUiModuleService); private readonly destroyRef = inject(DestroyRef);
+ readonly dashboard = inject(DashboardUiModuleService); private readonly destroyRef = inject(DestroyRef);
  ngOnInit(): void { this.dashboard.load(); interval(15000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.dashboard.load()); }
 }

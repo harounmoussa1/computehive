@@ -1,10 +1,11 @@
 import { Component, inject } from '@angular/core';
+import { AppIcon } from '../../../../shared/components/app-icon/app-icon';
 import { AuthUiModuleService } from '../../../../features/auth/auth-ui-module.service';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [],
+  imports: [AppIcon],
   templateUrl: './header.html',
   styleUrl: './header.scss'
 })

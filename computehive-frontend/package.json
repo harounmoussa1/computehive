@@ -23,6 +23,7 @@
     "@angular/ssr": "^21.2.34",
     "@tailwindcss/postcss": "^4.3.5",
     "express": "^5.1.0",
+    "lucide-angular": "^1.0.0",
     "postcss": "^8.5.35",
     "rxjs": "~7.8.0",
     "tailwindcss": "^4.3.5",

@@ -1,3 +1,5 @@
+import { AppIcon } from '../../../../shared/components/app-icon/app-icon';
+import { JobStatusComponent } from '../../../../shared/components/job-status/job-status';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -6,11 +8,12 @@ import { JobsUiModuleService } from '../../jobs-ui-module.service';
 import { FilesApiService } from '../../../files/service/files-api.service';
 import { StoredFile } from '../../../files/model/storedfile.model';
 import { JobsApiService } from '../../service/jobs-api.service';
-@Component({ selector: 'app-jobs-list', standalone: true, imports: [DatePipe, DecimalPipe, RouterLink, ReactiveFormsModule], templateUrl: './jobs-list.component.html', styleUrl: './jobs-list.component.scss' })
+@Component({ selector: 'app-jobs-list', standalone: true, imports: [DatePipe, DecimalPipe, RouterLink, ReactiveFormsModule, AppIcon, JobStatusComponent], templateUrl: './jobs-list.component.html', styleUrl: './jobs-list.component.scss' })
 export class JobsListComponent implements OnInit {
  readonly vm = inject(JobsUiModuleService); private readonly fb = inject(FormBuilder); private readonly filesApi = inject(FilesApiService); private readonly jobsApi = inject(JobsApiService); readonly showForm = signal(false);
  readonly codeFiles = signal<StoredFile[]>([]); readonly datasetFiles = signal<StoredFile[]>([]);
  readonly form = this.fb.nonNullable.group({ name: ['', Validators.required], type: ['MNIST_TRAIN' as 'MNIST_TRAIN'|'CUSTOM'], epochs: [10, [Validators.required, Validators.min(1)]], learningRate: [0.001, [Validators.required, Validators.min(0.000001)]], batchSize: [64, [Validators.required, Validators.min(1)]], gpu: [false], minGpuMemoryMb: [0], codeFileId: [''], entrypoint: ['train.py'], datasetFileIds: [''], config: [''] });
+ toggleForm() { this.showForm.update(v => !v); }
  ngOnInit() { this.vm.load(); this.filesApi.getAll().subscribe({ next: files => { this.codeFiles.set(files.filter(f => f.kind === 'CODE')); this.datasetFiles.set(files.filter(f => f.kind === 'DATASET')); } }); }
  downloadResult(jobId: string, jobName: string) {
   this.jobsApi.downloadResult(jobId).subscribe({

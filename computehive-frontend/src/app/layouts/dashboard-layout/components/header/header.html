@@ -1,4 +1,4 @@
 <header class="topbar">
-  <div class="topbar-context"><span>WORKSPACE</span><b>/</b><strong>Overview & operations</strong></div>
-  <div class="topbar-user"><span class="user-avatar">{{ (auth.currentUser()?.name || 'C').slice(0,1).toUpperCase() }}</span><div class="user-meta"><b>{{auth.currentUser()?.name || 'Utilisateur'}}</b><small>{{auth.currentUser()?.role || 'MEMBER'}}</small></div><span class="topbar-divider"></span><button class="logout-button" (click)="logout()" [disabled]="auth.loading()">Déconnexion <span>↗</span></button></div>
+  <div class="topbar-context">Espace de travail</div>
+  <div class="topbar-user"><span class="user-avatar" aria-hidden="true">{{ (auth.currentUser()?.name || 'C').slice(0,1).toUpperCase() }}</span><div class="user-meta"><b>{{auth.currentUser()?.name || 'Utilisateur'}}</b><small>{{auth.currentUser()?.role || 'MEMBER'}}</small></div><button type="button" class="btn-secondary" (click)="logout()" [disabled]="auth.loading()" aria-label="Se déconnecter"><app-icon name="logout"/> Déconnexion</button></div>
 </header>
