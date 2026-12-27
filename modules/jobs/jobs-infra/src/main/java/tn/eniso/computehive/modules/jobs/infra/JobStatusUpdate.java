@@ -13,13 +13,18 @@ import tn.eniso.computehive.core.infra.util.Checks;
  * @param accuracy      précision finale (pour {@code DONE}, facultative)
  * @param failureReason cause de l'échec (pour {@code FAILED}, facultative)
  */
-public record JobStatusUpdate(JobStatus status, MachineRef machine, Double accuracy, String failureReason) {
+public record JobStatusUpdate(JobStatus status, MachineRef machine, Double accuracy, String failureReason,
+                              JobResult result) {
 
     public JobStatusUpdate {
         Checks.requireNonNull(status, "status");
         Checks.require(status != JobStatus.PENDING && status != JobStatus.CANCELLED,
                 "status " + status + " cannot be set by a status update");
         Checks.require(status != JobStatus.RUNNING || machine != null, "machine is required to start a job");
+    }
+
+    public JobStatusUpdate(JobStatus status, MachineRef machine, Double accuracy, String failureReason) {
+        this(status, machine, accuracy, failureReason, null);
     }
 
     public static JobStatusUpdate running(MachineRef machine) {
@@ -32,6 +37,10 @@ public record JobStatusUpdate(JobStatus status, MachineRef machine, Double accur
 
     public static JobStatusUpdate done(Double accuracy) {
         return new JobStatusUpdate(JobStatus.DONE, null, accuracy, null);
+    }
+
+    public static JobStatusUpdate done(Double accuracy, JobResult result) {
+        return new JobStatusUpdate(JobStatus.DONE, null, accuracy, null, result);
     }
 
     public static JobStatusUpdate failed(String reason) {

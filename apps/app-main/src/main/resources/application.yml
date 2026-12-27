@@ -83,3 +83,5 @@ computehive:
     lease-ttl: 30s
     detection-interval: 10s
     startup-grace: 30s
+    # Au-delà de cette température (°C), pas de nouveau job GPU sur la machine.
+    max-gpu-temperature: ${MAX_GPU_TEMPERATURE:85}

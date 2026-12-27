@@ -26,14 +26,15 @@ public sealed interface AgentCommand permits AgentCommand.LaunchJob, AgentComman
     record LaunchJob(String commandId, String jobId, long attemptId, String jobType, int epochs,
                      double learningRate, int batchSize, int resumeFromEpoch, String resumeCheckpointKey,
                      String resumeCheckpointSha256, String entrypoint, String configJson,
-                     List<LaunchFile> files) implements AgentCommand {
+                     List<LaunchFile> files, List<Integer> gpuIndices,
+                     long maxRuntimeSeconds) implements AgentCommand {
 
         /** Type prédéfini : sans code ni fichiers. */
         public LaunchJob(String commandId, String jobId, long attemptId, String jobType, int epochs,
                          double learningRate, int batchSize, int resumeFromEpoch, String resumeCheckpointKey,
                          String resumeCheckpointSha256) {
             this(commandId, jobId, attemptId, jobType, epochs, learningRate, batchSize, resumeFromEpoch,
-                    resumeCheckpointKey, resumeCheckpointSha256, null, null, List.of());
+                    resumeCheckpointKey, resumeCheckpointSha256, null, null, List.of(), List.of(), 0);
         }
 
 
@@ -41,6 +42,9 @@ public sealed interface AgentCommand permits AgentCommand.LaunchJob, AgentComman
             Checks.requireNonBlank(commandId, "commandId");
             Checks.requireNonBlank(jobId, "jobId");
             Checks.requireNonBlank(jobType, "jobType");
+            Checks.require(maxRuntimeSeconds >= 0, "maxRuntimeSeconds must not be negative");
+            files = files == null ? List.of() : List.copyOf(files);
+            gpuIndices = gpuIndices == null ? List.of() : List.copyOf(gpuIndices);
         }
     }
 
@@ -59,10 +63,11 @@ public sealed interface AgentCommand permits AgentCommand.LaunchJob, AgentComman
         }
     }
 
-    /** Motif d'un {@code StopJob} ({@code StopReason} du proto). */
+    /** Fichier à télécharger avant de lancer le job ({@code JobFile} du proto). */
     record LaunchFile(String key, String sha256, long sizeBytes, String kind, String name) {
     }
 
+    /** Motif d'un {@code StopJob} ({@code StopReason} du proto). */
     enum StopReason {
         /** L'utilisateur a annulé le job. */
         CANCELLED,

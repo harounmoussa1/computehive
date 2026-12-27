@@ -31,14 +31,24 @@ public record JobInfo(
         Instant submittedAt,
         Instant startedAt,
         Instant finishedAt,
-        JobBundle bundle) {
+        JobBundle bundle,
+        JobResult result) {
+
+    public JobInfo(String id, String name, JobType type, UserRef owner, JobParams params,
+                   JobRequirements requirements, JobStatus status, MachineRef machine, int currentEpoch,
+                   double progress, Double lastLoss, JobCheckpoint lastCheckpoint, Double accuracy,
+                   String failureReason, Instant submittedAt, Instant startedAt, Instant finishedAt,
+                   JobBundle bundle) {
+        this(id, name, type, owner, params, requirements, status, machine, currentEpoch, progress, lastLoss,
+                lastCheckpoint, accuracy, failureReason, submittedAt, startedAt, finishedAt, bundle, null);
+    }
 
     public JobInfo(String id, String name, JobType type, UserRef owner, JobParams params,
                    JobRequirements requirements, JobStatus status, MachineRef machine, int currentEpoch,
                    double progress, Double lastLoss, JobCheckpoint lastCheckpoint, Double accuracy,
                    String failureReason, Instant submittedAt, Instant startedAt, Instant finishedAt) {
         this(id, name, type, owner, params, requirements, status, machine, currentEpoch, progress, lastLoss,
-                lastCheckpoint, accuracy, failureReason, submittedAt, startedAt, finishedAt, null);
+                lastCheckpoint, accuracy, failureReason, submittedAt, startedAt, finishedAt, (JobBundle) null);
     }
 
 

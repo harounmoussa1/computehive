@@ -1,5 +1,6 @@
 package tn.eniso.computehive.modules.scheduling.service.impl;
 
+import tn.eniso.computehive.modules.jobs.infra.JobStatusUpdate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -55,15 +56,18 @@ public class JobPlacement {
     private final AssignmentCrudService assignments;
     private final AgentChannel agents;
     private final QuotasModule quotas;
+    private final SchedulingProperties properties;
     private final Clock clock;
 
     public JobPlacement(JobsModule jobs, MachinesModule machines, AssignmentCrudService assignments,
-                        AgentChannel agents, QuotasModule quotas, Clock clock) {
+                        AgentChannel agents, QuotasModule quotas,
+                        SchedulingProperties properties, Clock clock) {
         this.jobs = jobs;
         this.machines = machines;
         this.assignments = assignments;
         this.agents = agents;
         this.quotas = quotas;
+        this.properties = properties;
         this.clock = clock;
     }
 
@@ -91,6 +95,9 @@ public class JobPlacement {
         if (assignments.findActiveByJob(job.id()).isPresent()) {
             return false;
         }
+        if (giveUpIfLostTooOften(job)) {
+            return false;
+        }
         Set<String> refusedBy = machinesThatRefused(job.id());
         List<MachineInfo> candidates = machines.findAvailable(toMachineRequirements(job.requirements())).stream()
                 .filter(machine -> !refusedBy.contains(machine.id()))
@@ -107,6 +114,28 @@ public class JobPlacement {
             return false;
         }
         return launch(job, reserved.get());
+    }
+
+    /**
+     * Un job dont les tentatives sont sans cesse perdues (script qui fait planter les PC, lancement jamais
+     * confirmé…) passe {@code FAILED} au lieu d'être réattribué indéfiniment.
+     */
+    private boolean giveUpIfLostTooOften(JobInfo job) {
+        List<Assignment> attempts = assignments.findByJob(job.id()).stream()
+                .filter(attempt -> attempt.getStatus() == AssignmentStatus.LOST)
+                .toList();
+        int lost = attempts.size();
+        if (lost <= properties.maxReassignments()) {
+            return false;
+        }
+        // Un job jamais confirmé est encore PENDING : comme à la fin d'une tentative, il passe par RUNNING.
+        if (job.status() == JobStatus.PENDING) {
+            jobs.updateStatus(job.id(), JobStatusUpdate.running(attempts.get(0).getMachine()));
+        }
+        jobs.updateStatus(job.id(), JobStatusUpdate.failed("given up after " + lost + " lost attempts (limit: "
+                + properties.maxReassignments() + " reassignments)"));
+        log.warn("Job {} failed: {} attempts lost", job.id(), lost);
+        return true;
     }
 
     /** Réserve la première machine encore libre ; une autre réservation a pu passer entre-temps. */
@@ -135,7 +164,8 @@ public class JobPlacement {
                     e.getMessage());
             return false;
         }
-        boolean sent = agents.send(machine.id(), LaunchCommands.of(assignment, job));
+        boolean sent = agents.send(machine.id(), LaunchCommands.of(assignment, job,
+                Optional.of(machine), properties.defaultMaxRuntime()));
         log.info("Job {} placed on {} (attempt {}, resume from epoch {}){}", job.id(), machine.name(),
                 assignment.getAttemptId(), assignment.getResumeFrom().epoch(),
                 sent ? "" : " ; agent disconnected, LaunchJob will be resent");

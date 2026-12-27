@@ -1,5 +1,6 @@
 package tn.eniso.computehive.modules.scheduling.service.impl;
 
+import tn.eniso.computehive.modules.scheduling.service.impl.support.FakeFileStore;
 import org.mockito.Mockito;
 import tn.eniso.computehive.core.infra.ref.UserRef;
 import tn.eniso.computehive.core.service.api.interceptor.InterceptorDispatcher;
@@ -74,13 +75,17 @@ class SchedulingFixture {
     final AttemptLifecycle lifecycle = new AttemptLifecycle(assignments, jobs, machines, agents, clock);
     final Fencing fencing = new Fencing(assignments, lifecycle);
     final FakeQuotasModule quotas = new FakeQuotasModule();
-    final JobPlacement placement = new JobPlacement(jobs, machines, assignments, agents, quotas, clock);
-    final LaunchWatchdog watchdog = new LaunchWatchdog(assignments, jobs, agents, lifecycle, properties, clock);
+    final JobPlacement placement = new JobPlacement(jobs, machines, assignments, agents, quotas,
+            properties, clock);
+    final LaunchWatchdog watchdog = new LaunchWatchdog(assignments, jobs, machines, agents, lifecycle,
+            properties, clock);
     final Reassignment reassignment = new Reassignment(assignments, jobs, lifecycle, properties, clock);
     final Reconciler reconciler = new Reconciler(assignments, jobs, machines, lifecycle, clock);
     final FakeCheckpointStore checkpointStore = new FakeCheckpointStore();
+    final FakeFileStore fileStore = new FakeFileStore();
     final SchedulingModuleImpl scheduling = new SchedulingModuleImpl(machines, jobs, assignments, processed, fencing,
-            lifecycle, reassignment, new CheckpointVerifier(checkpointStore), clock);
+            lifecycle, reassignment, new CheckpointVerifier(checkpointStore),
+            new ResultVerifier(fileStore), clock);
 
     private int messages;
 

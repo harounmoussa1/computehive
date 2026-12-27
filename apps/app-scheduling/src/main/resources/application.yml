@@ -67,9 +67,15 @@ computehive:
       failure-rate: ${CHECKPOINT_STORE_FAILURE_RATE:0.0}
   grpc:
     port: ${GRPC_PORT:9090}
+    # URL HTTP de stockage annoncée aux agents à l'inscription ; vide : chaque agent garde la sienne.
+    storage-url: ${AGENT_STORAGE_URL:}
   scheduling:
     placement-interval: 2s
     launch-ack-timeout: 15s
     max-launch-sends: 4
     reconciliation-interval: 15s
     lost-job-grace: 30s
+    # Au-delà, le job passe FAILED au lieu d'être réattribué.
+    max-reassignments: ${MAX_REASSIGNMENTS:3}
+    # Durée maximale d'un job qui n'en demande pas (0s = pas de limite), appliquée par l'agent.
+    default-max-runtime: ${DEFAULT_MAX_RUNTIME:0s}

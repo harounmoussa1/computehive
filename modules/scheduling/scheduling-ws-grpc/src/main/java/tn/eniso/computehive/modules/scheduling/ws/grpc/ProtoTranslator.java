@@ -49,19 +49,31 @@ final class ProtoTranslator {
         if (register.getGpusCount() > 0) {
             GpuInfo first = register.getGpus(0);
             gpu = new AgentHello.AgentGpu(first.getName(), first.getMemoryTotalMb(),
-                    register.getCapabilities().getCuda());
+                    register.getCapabilities().getCuda(), first.getIndex(), emptyToNull(first.getDriverVersion()),
+                    emptyToNull(first.getCudaVersion()));
         }
         return new AgentHello(register.getAgentId(), register.getName(), emptyToNull(register.getAgentVersion()),
-                register.getCpuCores(), register.getRamTotalMb(), gpu, toRunning(register.getRunningList()));
+                register.getCpuCores(), register.getRamTotalMb(), gpu, toRunning(register.getRunningList()),
+                emptyToNull(register.getOs()), register.getCapabilities().getContainers());
     }
 
+    /**
+     * En proto3, une mesure non envoyée vaut 0 : elle devient {@code null}. Une valeur aberrante est bornée ou
+     * ignorée plutôt que refusée, car un heartbeat refusé ferait perdre son bail à la machine.
+     */
     static AgentHeartbeat toHeartbeat(Heartbeat heartbeat) {
+        Long ramFree = heartbeat.getRamFreeMb() > 0 ? heartbeat.getRamFreeMb() : null;
+        double cpu = heartbeat.getCpuPercent();
+        Double cpuPercent = Double.isFinite(cpu) && (cpu > 0 || ramFree != null)
+                ? Math.max(0, Math.min(100, cpu))
+                : null;
         if (heartbeat.getGpusCount() == 0) {
-            return new AgentHeartbeat(null, null, toRunning(heartbeat.getRunningList()));
+            return new AgentHeartbeat(null, null, toRunning(heartbeat.getRunningList()), cpuPercent, ramFree, null);
         }
         GpuSample first = heartbeat.getGpus(0);
+        Integer temperature = first.getTemperatureC() > 0 ? first.getTemperatureC() : null;
         return new AgentHeartbeat(first.getMemoryFreeMb(), first.getUtilizationPercent(),
-                toRunning(heartbeat.getRunningList()));
+                toRunning(heartbeat.getRunningList()), cpuPercent, ramFree, temperature);
     }
 
     static ProgressReport toProgress(Progress progress) {
@@ -103,7 +115,19 @@ final class ProtoTranslator {
 
             outcome == FinishedReport.Outcome.FAILED
                 ? emptyToNull(finished.getLogTail())
-                : null
+                : null,
+
+            outcome == FinishedReport.Outcome.SUCCEEDED
+                ? emptyToNull(finished.getResultKey())
+                : null,
+
+            outcome == FinishedReport.Outcome.SUCCEEDED
+                ? emptyToNull(finished.getResultSha256())
+                : null,
+
+            outcome == FinishedReport.Outcome.SUCCEEDED
+                ? finished.getResultSizeBytes()
+                : 0
         );
 
     }
@@ -114,13 +138,14 @@ final class ProtoTranslator {
 
     // ───────────────────────── Module → agent ─────────────────────────
 
-    static ServerCommand toRegistered(AgentRegistered registered) {
+    static ServerCommand toRegistered(AgentRegistered registered, String storageUrl) {
         return ServerCommand.newBuilder()
                 .setCommandId(UUID.randomUUID().toString())
                 .setRegistered(Registered.newBuilder()
                         .setMachineId(registered.machineId())
                         .setHeartbeatIntervalSeconds(Math.toIntExact(registered.heartbeatInterval().toSeconds()))
-                        .setLeaseTtlSeconds(Math.toIntExact(registered.leaseTtl().toSeconds())))
+                        .setLeaseTtlSeconds(Math.toIntExact(registered.leaseTtl().toSeconds()))
+                        .setStorageUrl(nullToEmpty(storageUrl)))
                 .build();
     }
 
@@ -145,6 +170,8 @@ final class ProtoTranslator {
                     .setResumeCheckpointSha256(nullToEmpty(launch.resumeCheckpointSha256()))
                     .setEntrypoint(nullToEmpty(launch.entrypoint()))
                     .setConfigJson(nullToEmpty(launch.configJson()))
+                    .addAllGpuIndices(launch.gpuIndices())
+                    .setMaxRuntimeSeconds(launch.maxRuntimeSeconds())
                     .addAllFiles(launch.files().stream()
                             .map(file -> tn.eniso.computehive.contracts.worker.v1.JobFile.newBuilder()
                                     .setKey(file.key())

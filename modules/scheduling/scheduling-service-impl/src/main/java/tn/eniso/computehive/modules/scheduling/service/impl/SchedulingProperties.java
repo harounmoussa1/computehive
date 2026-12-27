@@ -17,6 +17,8 @@ import java.time.Duration;
  * @param reconciliationInterval    fréquence de la réconciliation (réparation de l'état si un événement s'est perdu)
  * @param lostJobGrace              délai après la confirmation d'une tentative avant de la déclarer perdue si
  *                                  l'agent ne la déclare pas dans ses heartbeats
+ * @param maxReassignments          nombre de réattributions d'un job avant de le déclarer en échec
+ * @param defaultMaxRuntime         durée maximale d'un job qui n'en demande pas ; {@code 0s} = pas de limite
  */
 @ConfigurationProperties("computehive.scheduling")
 public record SchedulingProperties(
@@ -27,7 +29,9 @@ public record SchedulingProperties(
         @DefaultValue("24h") Duration processedMessageRetention,
         @DefaultValue("1h") Duration purgeInterval,
         @DefaultValue("15s") Duration reconciliationInterval,
-        @DefaultValue("30s") Duration lostJobGrace) {
+        @DefaultValue("30s") Duration lostJobGrace,
+        @DefaultValue("3") int maxReassignments,
+        @DefaultValue("0s") Duration defaultMaxRuntime) {
 
     public SchedulingProperties {
         requirePositive(placementInterval, "placement-interval");
@@ -37,6 +41,12 @@ public record SchedulingProperties(
         requirePositive(purgeInterval, "purge-interval");
         requirePositive(reconciliationInterval, "reconciliation-interval");
         requirePositive(lostJobGrace, "lost-job-grace");
+        if (maxReassignments < 0) {
+            throw new IllegalArgumentException("computehive.scheduling.max-reassignments must not be negative");
+        }
+        if (defaultMaxRuntime.isNegative()) {
+            throw new IllegalArgumentException("computehive.scheduling.default-max-runtime must not be negative");
+        }
         if (maxLaunchSends < 1) {
             throw new IllegalArgumentException("computehive.scheduling.max-launch-sends must be at least 1");
         }
@@ -48,7 +58,8 @@ public record SchedulingProperties(
      */
     public static SchedulingProperties defaults() {
         return new SchedulingProperties(Duration.ofSeconds(2), Duration.ofSeconds(15), 4, Duration.ofSeconds(5),
-                Duration.ofHours(24), Duration.ofHours(1), Duration.ofSeconds(15), Duration.ofSeconds(30));
+                Duration.ofHours(24), Duration.ofHours(1), Duration.ofSeconds(15), Duration.ofSeconds(30),
+                3, Duration.ZERO);
     }
 
     private static void requirePositive(Duration value, String name) {

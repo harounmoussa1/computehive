@@ -63,6 +63,27 @@ class JpaMachine {
     @Column(name = "last_heartbeat", nullable = false)
     private Instant lastHeartbeat;
 
+    @Column(name = "os")
+    private String os;
+
+    @Column(name = "gpu_index")
+    private Integer gpuIndex;
+
+    @Column(name = "gpu_driver_version")
+    private String gpuDriverVersion;
+
+    @Column(name = "cuda_version")
+    private String cudaVersion;
+
+    @Column(name = "cpu_percent")
+    private Double cpuPercent;
+
+    @Column(name = "ram_free_mb")
+    private Long ramFreeMb;
+
+    @Column(name = "gpu_temperature_c")
+    private Integer gpuTemperatureC;
+
     @Version
     private Long version;
 
@@ -86,6 +107,13 @@ class JpaMachine {
         entity.registeredAt = machine.getRegisteredAt();
         entity.lastHeartbeat = machine.getLastHeartbeat();
         entity.version = machine.getVersion();
+        entity.os = machine.getOs();
+        entity.gpuIndex = machine.getGpuIndex();
+        entity.gpuDriverVersion = machine.getGpuDriverVersion();
+        entity.cudaVersion = machine.getCudaVersion();
+        entity.cpuPercent = machine.getCpuPercent();
+        entity.ramFreeMb = machine.getRamFreeMb();
+        entity.gpuTemperatureC = machine.getGpuTemperatureC();
         return entity;
     }
 
@@ -106,6 +134,13 @@ class JpaMachine {
         machine.setRegisteredAt(registeredAt);
         machine.setLastHeartbeat(lastHeartbeat);
         machine.setVersion(version);
+        machine.setOs(os);
+        machine.setGpuIndex(gpuIndex);
+        machine.setGpuDriverVersion(gpuDriverVersion);
+        machine.setCudaVersion(cudaVersion);
+        machine.setCpuPercent(cpuPercent);
+        machine.setRamFreeMb(ramFreeMb);
+        machine.setGpuTemperatureC(gpuTemperatureC);
         return machine;
     }
 }

@@ -1,5 +1,6 @@
 package tn.eniso.computehive.modules.machines.service.impl;
 
+import java.util.function.ToDoubleFunction;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -86,19 +87,40 @@ public class MachineMetrics implements EntityInterceptor<Machine> {
                 .baseUnit("percent")
                 .tag("machine", machineName)
                 .register(registry);
+        gauge("computehive.machine.gpu.temperature", "Température du GPU", "celsius", machineName, sample,
+                s -> s.temperatureC);
+        gauge("computehive.machine.cpu.usage", "Utilisation du CPU", "percent", machineName, sample,
+                s -> s.cpuPercent);
+        gauge("computehive.machine.ram.free", "Mémoire vive libre", "megabytes", machineName, sample,
+                s -> s.ramFreeMb);
         return sample;
     }
 
     /** Dernier état GPU connu d'une machine ; {@code NaN} quand il n'y en a pas. */
+    private void gauge(String name, String description, String unit, String machineName, GpuSample sample,
+                       ToDoubleFunction<GpuSample> value) {
+        Gauge.builder(name, sample, value)
+                .description(description)
+                .baseUnit(unit)
+                .tag("machine", machineName)
+                .register(registry);
+    }
+
     private static final class GpuSample {
 
         private volatile double memoryFreeMb = Double.NaN;
         private volatile double utilizationPercent = Double.NaN;
+        private volatile double temperatureC = Double.NaN;
+        private volatile double cpuPercent = Double.NaN;
+        private volatile double ramFreeMb = Double.NaN;
 
         void update(Machine machine) {
             boolean alive = machine.getStatus() != MachineStatus.DEAD;
             memoryFreeMb = alive ? valueOf(machine.getGpuMemoryFreeMb()) : Double.NaN;
             utilizationPercent = alive ? valueOf(machine.getGpuUtilizationPercent()) : Double.NaN;
+            temperatureC = alive ? valueOf(machine.getGpuTemperatureC()) : Double.NaN;
+            cpuPercent = alive ? valueOf(machine.getCpuPercent()) : Double.NaN;
+            ramFreeMb = alive ? valueOf(machine.getRamFreeMb()) : Double.NaN;
         }
 
         private static double valueOf(Number value) {

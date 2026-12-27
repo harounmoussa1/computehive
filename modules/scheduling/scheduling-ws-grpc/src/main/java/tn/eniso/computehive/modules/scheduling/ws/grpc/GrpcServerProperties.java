@@ -20,7 +20,8 @@ public record GrpcServerProperties(
         @DefaultValue("30s") Duration keepAliveTime,
         @DefaultValue("10s") Duration keepAliveTimeout,
         @DefaultValue("10s") Duration permitKeepAliveTime,
-        @DefaultValue("5s") Duration shutdownGracePeriod) {
+        @DefaultValue("5s") Duration shutdownGracePeriod,
+        @DefaultValue("") String storageUrl) {
 
     public GrpcServerProperties {
         if (port < 0 || port > 65_535) {
@@ -30,6 +31,6 @@ public record GrpcServerProperties(
 
     public static GrpcServerProperties onPort(int port) {
         return new GrpcServerProperties(port, Duration.ofSeconds(30), Duration.ofSeconds(10), Duration.ofSeconds(10),
-                Duration.ofSeconds(5));
+                Duration.ofSeconds(5), "");
     }
 }

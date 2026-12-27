@@ -19,7 +19,8 @@ public record MachinesProperties(
         @DefaultValue("10s") Duration heartbeatInterval,
         @DefaultValue("30s") Duration leaseTtl,
         @DefaultValue("10s") Duration detectionInterval,
-        @DefaultValue("30s") Duration startupGrace) {
+        @DefaultValue("30s") Duration startupGrace,
+        @DefaultValue("85") int maxGpuTemperature) {
 
     public MachinesProperties {
         if (heartbeatInterval.isNegative() || heartbeatInterval.isZero()) {
@@ -32,6 +33,9 @@ public record MachinesProperties(
         if (detectionInterval.isNegative() || detectionInterval.isZero()) {
             throw new IllegalArgumentException("computehive.machines.detection-interval must be positive");
         }
+        if (maxGpuTemperature <= 0) {
+            throw new IllegalArgumentException("computehive.machines.max-gpu-temperature must be positive");
+        }
         if (startupGrace.isNegative()) {
             throw new IllegalArgumentException("computehive.machines.startup-grace must not be negative");
         }
@@ -40,6 +44,6 @@ public record MachinesProperties(
     /** Valeurs par défaut : heartbeat 10 s, bail 30 s, détection toutes les 10 s, grâce 30 s. */
     public static MachinesProperties defaults() {
         return new MachinesProperties(Duration.ofSeconds(10), Duration.ofSeconds(30),
-                Duration.ofSeconds(10), Duration.ofSeconds(30));
+                Duration.ofSeconds(10), Duration.ofSeconds(30), 85);
     }
 }

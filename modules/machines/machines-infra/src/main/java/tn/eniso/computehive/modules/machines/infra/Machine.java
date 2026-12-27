@@ -36,6 +36,13 @@ public class Machine {
     private Instant registeredAt;
     private Instant lastHeartbeat;
     private Long version;
+    private String os;
+    private Integer gpuIndex;
+    private String gpuDriverVersion;
+    private String cudaVersion;
+    private Double cpuPercent;
+    private Long ramFreeMb;
+    private Integer gpuTemperatureC;
 
     /** Nouvelle machine, {@code ONLINE} dès son inscription. */
     public static Machine register(String id, MachineRegistration registration, Instant now) {
@@ -65,6 +72,13 @@ public class Machine {
         gpuName = gpu == null ? null : gpu.name();
         gpuMemoryTotalMb = gpu == null ? null : gpu.memoryTotalMb();
         gpuMemoryFreeMb = gpuMemoryTotalMb;
+        gpuIndex = gpu == null ? null : gpu.index();
+        gpuDriverVersion = gpu == null ? null : gpu.driverVersion();
+        cudaVersion = gpu == null ? null : gpu.cudaVersion();
+        os = registration.os();
+        cpuPercent = null;
+        ramFreeMb = null;
+        gpuTemperatureC = null;
         gpuUtilizationPercent = gpu == null ? null : 0;
         cuda = gpu != null && gpu.cuda();
         lastHeartbeat = now;
@@ -90,6 +104,10 @@ public class Machine {
                 gpuUtilizationPercent = report.gpuUtilizationPercent();
             }
         }
+        // Mesures instantanées : une mesure absente efface la précédente, pour ne pas garder une valeur périmée.
+        cpuPercent = report.cpuPercent();
+        ramFreeMb = report.ramFreeMb();
+        gpuTemperatureC = hasGpu() ? report.gpuTemperatureC() : null;
         lastHeartbeat = now;
         if (status == MachineStatus.DEAD) {
             status = MachineStatus.ONLINE;
@@ -151,13 +169,21 @@ public class Machine {
         copy.registeredAt = registeredAt;
         copy.lastHeartbeat = lastHeartbeat;
         copy.version = version;
+        copy.os = os;
+        copy.gpuIndex = gpuIndex;
+        copy.gpuDriverVersion = gpuDriverVersion;
+        copy.cudaVersion = cudaVersion;
+        copy.cpuPercent = cpuPercent;
+        copy.ramFreeMb = ramFreeMb;
+        copy.gpuTemperatureC = gpuTemperatureC;
         return copy;
     }
 
     public MachineInfo toInfo() {
         return new MachineInfo(id, agentId, name, kind(), status, agentVersion, cpuCores, ramTotalMb,
                 gpuName, gpuMemoryTotalMb, gpuMemoryFreeMb, gpuUtilizationPercent, cuda,
-                registeredAt, lastHeartbeat);
+                registeredAt, lastHeartbeat, os, hasGpu() ? Integer.valueOf(gpuIndex == null ? 0 : gpuIndex) : null,
+                gpuDriverVersion, cudaVersion, cpuPercent, ramFreeMb, gpuTemperatureC);
     }
 
     // Accesseurs : utilisés par la couche DAL pour lire et reconstruire l'entité.
@@ -280,5 +306,61 @@ public class Machine {
 
     public void setVersion(Long version) {
         this.version = version;
+    }
+
+    public String getOs() {
+        return os;
+    }
+
+    public void setOs(String os) {
+        this.os = os;
+    }
+
+    public Integer getGpuIndex() {
+        return gpuIndex;
+    }
+
+    public void setGpuIndex(Integer gpuIndex) {
+        this.gpuIndex = gpuIndex;
+    }
+
+    public String getGpuDriverVersion() {
+        return gpuDriverVersion;
+    }
+
+    public void setGpuDriverVersion(String gpuDriverVersion) {
+        this.gpuDriverVersion = gpuDriverVersion;
+    }
+
+    public String getCudaVersion() {
+        return cudaVersion;
+    }
+
+    public void setCudaVersion(String cudaVersion) {
+        this.cudaVersion = cudaVersion;
+    }
+
+    public Double getCpuPercent() {
+        return cpuPercent;
+    }
+
+    public void setCpuPercent(Double cpuPercent) {
+        this.cpuPercent = cpuPercent;
+    }
+
+    public Long getRamFreeMb() {
+        return ramFreeMb;
+    }
+
+    public void setRamFreeMb(Long ramFreeMb) {
+        this.ramFreeMb = ramFreeMb;
+    }
+
+    public Integer getGpuTemperatureC() {
+        return gpuTemperatureC;
+    }
+
+    public void setGpuTemperatureC(Integer gpuTemperatureC) {
+        this.gpuTemperatureC = gpuTemperatureC;
     }
 }

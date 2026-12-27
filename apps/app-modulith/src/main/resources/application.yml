@@ -47,14 +47,22 @@ computehive:
       directory: ${CHECKPOINT_DIR:data/checkpoints}
   grpc:
     port: ${GRPC_PORT:9090}
+    # URL HTTP de stockage annoncée aux agents à l'inscription ; vide : chaque agent garde la sienne.
+    storage-url: ${AGENT_STORAGE_URL:}
   machines:
     heartbeat-interval: 10s
     lease-ttl: 30s
     detection-interval: 10s
     startup-grace: 30s
+    # Au-delà de cette température (°C), pas de nouveau job GPU sur la machine.
+    max-gpu-temperature: ${MAX_GPU_TEMPERATURE:85}
   scheduling:
     placement-interval: 2s
     launch-ack-timeout: 15s
     max-launch-sends: 4
     reconciliation-interval: 15s
     lost-job-grace: 30s
+    # Au-delà, le job passe FAILED au lieu d'être réattribué.
+    max-reassignments: ${MAX_REASSIGNMENTS:3}
+    # Durée maximale d'un job qui n'en demande pas (0s = pas de limite), appliquée par l'agent.
+    default-max-runtime: ${DEFAULT_MAX_RUNTIME:0s}

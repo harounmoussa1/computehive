@@ -154,7 +154,8 @@ class JobsControllerTest {
         mvc = MockMvcBuilders
             .standaloneSetup(new JobsController(jobs, org.mockito.Mockito.mock(
                 tn.eniso.computehive.modules.machines.service.api.MachinesModule.class), org.mockito.Mockito.mock(
-                tn.eniso.computehive.modules.files.service.api.FilesModule.class)))
+                tn.eniso.computehive.modules.files.service.api.FilesModule.class), org.mockito.Mockito.mock(
+                tn.eniso.computehive.extensions.files.api.FileStore.class)))
             .setControllerAdvice(new ApiExceptionHandler())
             .setMessageConverters(json)
             .build();

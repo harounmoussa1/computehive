@@ -9,9 +9,14 @@ import tn.eniso.computehive.core.infra.util.Checks;
  * @param gpuMemoryFreeMb       mémoire GPU libre en Mo
  * @param gpuUtilizationPercent utilisation du GPU, de 0 à 100
  */
-public record HeartbeatReport(Long gpuMemoryFreeMb, Integer gpuUtilizationPercent) {
+public record HeartbeatReport(Long gpuMemoryFreeMb, Integer gpuUtilizationPercent, Double cpuPercent,
+                              Long ramFreeMb, Integer gpuTemperatureC) {
 
     public static final HeartbeatReport EMPTY = new HeartbeatReport(null, null);
+
+    public HeartbeatReport(Long gpuMemoryFreeMb, Integer gpuUtilizationPercent) {
+        this(gpuMemoryFreeMb, gpuUtilizationPercent, null, null, null);
+    }
 
     public HeartbeatReport {
         Checks.require(gpuMemoryFreeMb == null || gpuMemoryFreeMb >= 0, "gpuMemoryFreeMb must not be negative");

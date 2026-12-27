@@ -13,12 +13,17 @@ import tn.eniso.computehive.core.infra.util.Checks;
  * @param gpu          GPU utilisé, {@code null} pour un worker CPU
  */
 public record MachineRegistration(String agentId, String name, String agentVersion,
-                                  int cpuCores, long ramTotalMb, GpuSpec gpu) {
+                                  int cpuCores, long ramTotalMb, GpuSpec gpu, String os) {
 
     public MachineRegistration {
         Checks.requireNonBlank(agentId, "agentId");
         Checks.requireNonBlank(name, "name");
         Checks.require(cpuCores >= 0, "cpuCores must not be negative");
         Checks.require(ramTotalMb >= 0, "ramTotalMb must not be negative");
+    }
+
+    public MachineRegistration(String agentId, String name, String agentVersion, int cpuCores, long ramTotalMb,
+                               GpuSpec gpu) {
+        this(agentId, name, agentVersion, cpuCores, ramTotalMb, gpu, null);
     }
 }

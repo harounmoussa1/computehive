@@ -1,5 +1,6 @@
 package tn.eniso.computehive.modules.jobs.dal.jpa;
 
+import tn.eniso.computehive.modules.jobs.infra.JobResult;
 import tn.eniso.computehive.modules.jobs.infra.JobBundle;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -117,6 +118,18 @@ class JpaJob {
     @Column(name = "bundle_json", columnDefinition = "text")
     private String bundleJson;
 
+    @Column(name = "max_runtime_seconds", nullable = false)
+    private long maxRuntimeSeconds;
+
+    @Column(name = "result_key")
+    private String resultKey;
+
+    @Column(name = "result_sha256")
+    private String resultSha256;
+
+    @Column(name = "result_size_bytes")
+    private Long resultSizeBytes;
+
     @Version
     private Long version;
 
@@ -138,6 +151,11 @@ class JpaJob {
         entity.minGpuMemoryMb = job.getRequirements().minGpuMemoryMb();
         entity.targetMachineId = job.getRequirements().machineId();
         entity.bundleJson = writeBundle(job.getBundle());
+        entity.maxRuntimeSeconds = job.getRequirements().maxRuntimeSeconds();
+        JobResult result = job.getResult();
+        entity.resultKey = result == null ? null : result.key();
+        entity.resultSha256 = result == null ? null : result.sha256();
+        entity.resultSizeBytes = result == null ? null : result.sizeBytes();
         entity.status = job.getStatus();
         MachineRef machine = job.getMachine();
         entity.machineId = machine == null ? null : machine.id();
@@ -166,7 +184,9 @@ class JpaJob {
         job.setType(type);
         job.setOwner(new UserRef(ownerId, ownerName, ownerType));
         job.setParams(new JobParams(epochs, learningRate, batchSize));
-        job.setRequirements(new JobRequirements(requiresGpu, minGpuMemoryMb, targetMachineId));
+        job.setRequirements(new JobRequirements(requiresGpu, minGpuMemoryMb, targetMachineId,
+                maxRuntimeSeconds));
+        job.setResult(resultKey == null ? null : new JobResult(resultKey, resultSha256, resultSizeBytes));
         job.setStatus(status);
         job.setMachine(machineId == null ? null : new MachineRef(machineId, machineName, machineType));
         job.setCurrentEpoch(currentEpoch);

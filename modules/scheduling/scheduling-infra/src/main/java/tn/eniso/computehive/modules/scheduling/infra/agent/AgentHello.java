@@ -16,7 +16,7 @@ import java.util.List;
  * @param running      jobs que l'agent fait déjà tourner (resynchronisation après une reconnexion)
  */
 public record AgentHello(String agentId, String name, String agentVersion, int cpuCores, long ramTotalMb,
-                         AgentGpu gpu, List<RunningAttempt> running) {
+                         AgentGpu gpu, List<RunningAttempt> running, String os, boolean containers) {
 
     public AgentHello {
         Checks.requireNonBlank(agentId, "agentId");
@@ -24,11 +24,21 @@ public record AgentHello(String agentId, String name, String agentVersion, int c
         running = running == null ? List.of() : List.copyOf(running);
     }
 
+    public AgentHello(String agentId, String name, String agentVersion, int cpuCores, long ramTotalMb,
+                      AgentGpu gpu, List<RunningAttempt> running) {
+        this(agentId, name, agentVersion, cpuCores, ramTotalMb, gpu, running, null, false);
+    }
+
     /**
      * GPU annoncé par l'agent. En v1, une machine utilise un seul GPU : le premier de la liste.
      *
      * @param cuda {@code true} si CUDA est utilisable
      */
-    public record AgentGpu(String name, long memoryTotalMb, boolean cuda) {
+    public record AgentGpu(String name, long memoryTotalMb, boolean cuda, int index, String driverVersion,
+                           String cudaVersion) {
+
+        public AgentGpu(String name, long memoryTotalMb, boolean cuda) {
+            this(name, memoryTotalMb, cuda, 0, null, null);
+        }
     }
 }

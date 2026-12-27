@@ -10,10 +10,16 @@ import tn.eniso.computehive.core.infra.util.Checks;
  * @param memoryTotalMb mémoire totale en Mo
  * @param cuda          {@code true} si CUDA est utilisable
  */
-public record GpuSpec(String name, long memoryTotalMb, boolean cuda) {
+public record GpuSpec(String name, long memoryTotalMb, boolean cuda, int index, String driverVersion,
+                      String cudaVersion) {
 
     public GpuSpec {
         Checks.requireNonBlank(name, "gpu.name");
         Checks.require(memoryTotalMb > 0, "gpu.memoryTotalMb must be positive");
+        Checks.require(index >= 0, "gpu.index must not be negative");
+    }
+
+    public GpuSpec(String name, long memoryTotalMb, boolean cuda) {
+        this(name, memoryTotalMb, cuda, 0, null, null);
     }
 }

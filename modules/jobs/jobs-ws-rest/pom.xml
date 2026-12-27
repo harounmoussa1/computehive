@@ -31,6 +31,10 @@
         </dependency>
         <dependency>
             <groupId>tn.eniso.computehive</groupId>
+            <artifactId>file-storage-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>tn.eniso.computehive</groupId>
             <artifactId>jobs-service-api</artifactId>
         </dependency>
         <dependency>

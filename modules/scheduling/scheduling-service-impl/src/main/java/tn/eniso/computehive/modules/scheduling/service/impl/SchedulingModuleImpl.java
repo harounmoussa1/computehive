@@ -1,5 +1,7 @@
 package tn.eniso.computehive.modules.scheduling.service.impl;
 
+import tn.eniso.computehive.core.infra.exception.ValidationException;
+import tn.eniso.computehive.modules.jobs.infra.JobResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -60,12 +62,13 @@ public class SchedulingModuleImpl implements SchedulingModule {
     private final AttemptLifecycle lifecycle;
     private final Reassignment reassignment;
     private final CheckpointVerifier checkpoints;
+    private final ResultVerifier results;
     private final Clock clock;
 
     public SchedulingModuleImpl(MachinesModule machines, JobsModule jobs, AssignmentCrudService assignments,
                                 ProcessedAgentMessageCrudService processedMessages, Fencing fencing,
                                 AttemptLifecycle lifecycle, Reassignment reassignment, CheckpointVerifier checkpoints,
-                                Clock clock) {
+                                ResultVerifier results, Clock clock) {
         this.machines = machines;
         this.jobs = jobs;
         this.assignments = assignments;
@@ -74,6 +77,7 @@ public class SchedulingModuleImpl implements SchedulingModule {
         this.lifecycle = lifecycle;
         this.reassignment = reassignment;
         this.checkpoints = checkpoints;
+        this.results = results;
         this.clock = clock;
     }
 
@@ -96,7 +100,8 @@ public class SchedulingModuleImpl implements SchedulingModule {
         Checks.requireNonNull(heartbeat, "heartbeat");
         return LogContext.with(LogKeys.WORKER_ID, machineId, () -> {
             machines.heartbeat(machineId,
-                    new HeartbeatReport(heartbeat.gpuMemoryFreeMb(), heartbeat.gpuUtilizationPercent()));
+                    new HeartbeatReport(heartbeat.gpuMemoryFreeMb(), heartbeat.gpuUtilizationPercent(),
+                            heartbeat.cpuPercent(), heartbeat.ramFreeMb(), heartbeat.gpuTemperatureC()));
             resync(machineId, heartbeat.running());
             return MessageOutcome.ACCEPTED;
         });
@@ -134,8 +139,7 @@ public class SchedulingModuleImpl implements SchedulingModule {
         Checks.requireNonNull(report, "report");
         return handleJobMessage(machineId, messageId, report.jobId(), report.attemptId(), assignment -> {
             switch (report.outcome()) {
-                case SUCCEEDED -> lifecycle.finish(assignment, JobStatusUpdate.done(report.accuracy()),
-                        a -> a.complete(clock.instant()));
+                case SUCCEEDED -> succeed(assignment, report);
 
                 case FAILED -> lifecycle.finish(
                     assignment,
@@ -155,6 +159,21 @@ public class SchedulingModuleImpl implements SchedulingModule {
             }
             return true;
         });
+    }
+
+    /** Un résultat annoncé mais invalide fait échouer le job : un succès sans son modèle serait trompeur. */
+    private void succeed(Assignment assignment, FinishedReport report) {
+        JobResult result;
+        try {
+            result = results.verify(report);
+        } catch (ValidationException e) {
+            String reason = "result rejected: " + e.getMessage();
+            log.warn("Job {}: {}", report.jobId(), reason);
+            lifecycle.finish(assignment, JobStatusUpdate.failed(reason), a -> a.fail(reason, clock.instant()));
+            return;
+        }
+        lifecycle.finish(assignment, JobStatusUpdate.done(report.accuracy(), result),
+                a -> a.complete(clock.instant()));
     }
 
     @Override
@@ -248,8 +267,9 @@ public class SchedulingModuleImpl implements SchedulingModule {
     private static MachineRegistration toRegistration(AgentHello hello) {
         GpuSpec gpu = hello.gpu() == null
                 ? null
-                : new GpuSpec(hello.gpu().name(), hello.gpu().memoryTotalMb(), hello.gpu().cuda());
+                : new GpuSpec(hello.gpu().name(), hello.gpu().memoryTotalMb(), hello.gpu().cuda(), hello.gpu().index(),
+                        hello.gpu().driverVersion(), hello.gpu().cudaVersion());
         return new MachineRegistration(hello.agentId(), hello.name(), hello.agentVersion(), hello.cpuCores(),
-                hello.ramTotalMb(), gpu);
+                hello.ramTotalMb(), gpu, hello.os());
     }
 }

@@ -1,5 +1,6 @@
 package tn.eniso.computehive.modules.scheduling.ws.grpc;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 import org.slf4j.Logger;
@@ -49,6 +50,13 @@ public class WorkerGatewayService extends WorkerGatewayGrpc.WorkerGatewayImplBas
     private final SchedulingModule scheduling;
     private final AgentSessionRegistry sessions;
     private final GatewayMetrics metrics;
+
+    private String storageUrl = "";
+
+    @Autowired
+    void configureStorageUrl(GrpcServerProperties properties) {
+        this.storageUrl = properties.storageUrl();
+    }
 
     public WorkerGatewayService(SchedulingModule scheduling, AgentSessionRegistry sessions, GatewayMetrics metrics) {
         this.scheduling = scheduling;
@@ -145,7 +153,7 @@ public class WorkerGatewayService extends WorkerGatewayGrpc.WorkerGatewayImplBas
             metrics.received(message, MessageOutcome.ACCEPTED);
             session = new AgentSession(registered.machineId(), responses);
             sessions.open(session);
-            session.send(ProtoTranslator.toRegistered(registered));
+            session.send(ProtoTranslator.toRegistered(registered, storageUrl));
             MDC.put(LogKeys.WORKER_ID, registered.machineId());
             log.info("Agent {} connected as machine {}", hello.agentId(), registered.machineId());
             // La resynchronisation fait partie de l'inscription, déjà comptée : un échec est seulement journalisé,

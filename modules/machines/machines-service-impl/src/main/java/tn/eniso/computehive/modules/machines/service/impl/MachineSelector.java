@@ -28,6 +28,8 @@ public class MachineSelector {
     private static final Comparator<Machine> FOR_CPU_JOB =
             Comparator.comparing(Machine::hasGpu)
                     .thenComparing(Machine::getCpuCores, Comparator.reverseOrder())
+                    .thenComparing(Machine::getCpuPercent, Comparator.nullsLast(Comparator.naturalOrder()))
+                    .thenComparing(Machine::getRamFreeMb, Comparator.nullsLast(Comparator.reverseOrder()))
                     .thenComparing(Machine::getName);
 
     public List<Machine> select(Collection<Machine> freeMachines, MachineRequirements requirements) {

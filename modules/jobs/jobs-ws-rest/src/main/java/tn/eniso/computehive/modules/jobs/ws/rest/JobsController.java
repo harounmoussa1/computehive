@@ -1,5 +1,11 @@
 package tn.eniso.computehive.modules.jobs.ws.rest;
 
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import tn.eniso.computehive.extensions.files.api.FileKey;
+import tn.eniso.computehive.extensions.files.api.FileStore;
+import tn.eniso.computehive.extensions.files.api.StoredFile;
 import java.util.ArrayList;
 import tn.eniso.computehive.modules.jobs.infra.JobBundle;
 import tn.eniso.computehive.modules.machines.service.api.MachinesModule;
@@ -29,11 +35,13 @@ public class JobsController {
 
     private final MachinesModule machines;
     private final FilesModule files;
+    private final FileStore store;
 
-    public JobsController(JobsModule jobs, MachinesModule machines, FilesModule files) {
+    public JobsController(JobsModule jobs, MachinesModule machines, FilesModule files, FileStore store) {
         this.jobs = jobs;
         this.machines = machines;
         this.files = files;
+        this.store = store;
     }
 
     @PostMapping
@@ -65,6 +73,28 @@ public class JobsController {
         JobInfo job = getAuthorizedJob(id, authentication);
 
         return jobs.cancel(job.id());
+    }
+
+    /** Modèle final d'un job réussi, pour son propriétaire ou un administrateur. */
+    @GetMapping("/{id}/result")
+    public ResponseEntity<InputStreamResource> result(
+        @PathVariable String id,
+        Authentication authentication) {
+
+        JobInfo job = getAuthorizedJob(id, authentication);
+        if (job.result() == null) {
+            throw new NotFoundException("Result of job", id);
+        }
+        FileKey key = FileKey.parse(job.result().key());
+        StoredFile stored = store.find(key)
+            .orElseThrow(() -> new NotFoundException("Result of job", id));
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"result-" + job.id() + ".bin\"")
+            .header("X-File-Sha256", stored.sha256())
+            .contentType(MediaType.APPLICATION_OCTET_STREAM)
+            .contentLength(stored.sizeBytes())
+            .body(new InputStreamResource(store.open(key, 0)));
     }
 
     @GetMapping("/{id}")

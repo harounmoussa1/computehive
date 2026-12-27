@@ -8,9 +8,14 @@ import java.util.List;
  *
  * @param running jobs que l'agent fait tourner : le serveur arrête ceux dont la tentative est périmée
  */
-public record AgentHeartbeat(Long gpuMemoryFreeMb, Integer gpuUtilizationPercent, List<RunningAttempt> running) {
+public record AgentHeartbeat(Long gpuMemoryFreeMb, Integer gpuUtilizationPercent, List<RunningAttempt> running,
+                             Double cpuPercent, Long ramFreeMb, Integer gpuTemperatureC) {
 
     public AgentHeartbeat {
         running = running == null ? List.of() : List.copyOf(running);
+    }
+
+    public AgentHeartbeat(Long gpuMemoryFreeMb, Integer gpuUtilizationPercent, List<RunningAttempt> running) {
+        this(gpuMemoryFreeMb, gpuUtilizationPercent, running, null, null, null);
     }
 }

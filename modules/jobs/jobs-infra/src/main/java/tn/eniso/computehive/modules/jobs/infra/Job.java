@@ -42,6 +42,7 @@ public class Job {
     private Instant finishedAt;
     private Long version;
     private JobBundle bundle;
+    private JobResult result;
 
     /** Nouveau job, {@code PENDING} dès sa soumission. */
     public static Job submit(String id, JobSubmission submission, Instant now) {
@@ -156,7 +157,10 @@ public class Job {
         switch (update.status()) {
             case RUNNING -> start(update.machine(), now);
             case REASSIGNED -> reassign();
-            case DONE -> complete(update.accuracy(), now);
+            case DONE -> {
+                complete(update.accuracy(), now);
+                result = update.result();
+            }
             case FAILED -> fail(update.failureReason(), now);
             case PENDING, CANCELLED -> throw new IllegalStateException("rejected by JobStatusUpdate: " + update.status());
         }
@@ -202,13 +206,14 @@ public class Job {
         copy.finishedAt = finishedAt;
         copy.version = version;
         copy.bundle = bundle;
+        copy.result = result;
         return copy;
     }
 
     public JobInfo toInfo() {
         return new JobInfo(id, name, type, owner, params, requirements, status, machine,
                 currentEpoch, progress, lastLoss, lastCheckpoint, accuracy, failureReason,
-                submittedAt, startedAt, finishedAt, bundle);
+                submittedAt, startedAt, finishedAt, bundle, result);
     }
 
     // Accesseurs : utilisés par la couche DAL pour lire et reconstruire l'entité.
@@ -355,6 +360,14 @@ public class Job {
 
     public void setBundle(JobBundle bundle) {
         this.bundle = bundle;
+    }
+
+    public JobResult getResult() {
+        return result;
+    }
+
+    public void setResult(JobResult result) {
+        this.result = result;
     }
 
     public Long getVersion() {

@@ -78,6 +78,9 @@ public class MachinesModuleImpl implements MachinesModule {
     public List<MachineInfo> findAvailable(MachineRequirements requirements) {
         Checks.requireNonNull(requirements, "requirements");
         return selector.select(machines.findByStatus(MachineStatus.ONLINE), requirements).stream()
+                // Un GPU en surchauffe ne reçoit pas de nouveau job GPU avant d'avoir refroidi.
+                .filter(m -> !requirements.gpu() || m.getGpuTemperatureC() == null
+                        || m.getGpuTemperatureC() < properties.maxGpuTemperature())
                 .map(Machine::toInfo)
                 .toList();
     }

@@ -1,5 +1,6 @@
 package tn.eniso.computehive.modules.scheduling.service.impl;
 
+import tn.eniso.computehive.modules.machines.service.api.MachinesModule;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -29,15 +30,17 @@ public class LaunchWatchdog {
 
     private final AssignmentCrudService assignments;
     private final JobsModule jobs;
+    private final MachinesModule machines;
     private final AgentChannel agents;
     private final AttemptLifecycle lifecycle;
     private final SchedulingProperties properties;
     private final Clock clock;
 
-    public LaunchWatchdog(AssignmentCrudService assignments, JobsModule jobs, AgentChannel agents,
+    public LaunchWatchdog(AssignmentCrudService assignments, JobsModule jobs, MachinesModule machines, AgentChannel agents,
                           AttemptLifecycle lifecycle, SchedulingProperties properties, Clock clock) {
         this.assignments = assignments;
         this.jobs = jobs;
+        this.machines = machines;
         this.agents = agents;
         this.lifecycle = lifecycle;
         this.properties = properties;
@@ -76,7 +79,8 @@ public class LaunchWatchdog {
             a.recordLaunchResent(now);
             return true;
         });
-        agents.send(updated.getMachine().id(), LaunchCommands.of(updated, job.get()));
+        agents.send(updated.getMachine().id(), LaunchCommands.of(updated, job.get(),
+                machines.findById(updated.getMachine().id()), properties.defaultMaxRuntime()));
         log.info("LaunchJob {} of job {} resent to {} (send {}/{})", updated.getLaunchCommandId(),
                 updated.getJob().id(), updated.getMachine().name(), updated.getLaunchSendCount(),
                 properties.maxLaunchSends());
