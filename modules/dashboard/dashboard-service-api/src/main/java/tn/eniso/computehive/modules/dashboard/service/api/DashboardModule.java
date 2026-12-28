@@ -24,4 +24,6 @@ public interface DashboardModule {
      * @throws tn.eniso.computehive.core.infra.exception.NotFoundException si le job est inconnu
      */
     JobDetails jobDetails(String jobId);
+    /** Usage events, with a null userId for the administrator view. */
+    java.util.List<tn.eniso.computehive.modules.quotas.infra.UsageEvent> usageHistory(String userId, int days);
 }

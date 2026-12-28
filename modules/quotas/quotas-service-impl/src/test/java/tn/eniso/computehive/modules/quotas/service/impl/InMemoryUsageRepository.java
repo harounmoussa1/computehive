@@ -58,4 +58,12 @@ class InMemoryUsageRepository implements UsageRepository {
                 .map(Usage::copy)
                 .toList();
     }
+
+    private final Map<String, tn.eniso.computehive.modules.quotas.infra.UsageEvent> events = new LinkedHashMap<>();
+    public boolean hasEvent(String id) { return events.containsKey(id); }
+    public void appendEvent(tn.eniso.computehive.modules.quotas.infra.UsageEvent event) { events.put(event.jobId(), event); }
+    public List<tn.eniso.computehive.modules.quotas.infra.UsageEvent> history(String userId, java.time.Instant since, java.time.Instant until) {
+        return events.values().stream().filter(e -> userId == null || userId.equals(e.userId()))
+          .filter(e -> !e.finishedAt().isBefore(since) && e.finishedAt().isBefore(until)).toList();
+    }
 }

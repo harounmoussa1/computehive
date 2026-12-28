@@ -3,6 +3,8 @@ package tn.eniso.computehive.modules.quotas.service.api;
 import tn.eniso.computehive.modules.quotas.infra.UsageInfo;
 
 import java.util.List;
+import java.time.Instant;
+import tn.eniso.computehive.modules.quotas.infra.UsageEvent;
 
 /**
  * Façade du module quotas : son unique contrat public.
@@ -23,4 +25,6 @@ public interface QuotasModule {
 
     /** Toutes les consommations, de la plus forte à la plus faible. */
     List<UsageInfo> ranking();
+    /** Events in [since, until); null userId means all users. */
+    default List<UsageEvent> history(String userId, Instant since, Instant until) { return List.of(); }
 }

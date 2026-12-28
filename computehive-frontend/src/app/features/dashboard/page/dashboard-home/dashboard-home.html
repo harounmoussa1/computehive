@@ -42,6 +42,8 @@
       </section>
     }
 
+    <app-usage-history [admin]="dashboard.isAdminSnapshot(data)" />
+
     <section class="jobs-panel">
       <div class="panel-heading"><div><p class="section-kicker">DERNIÈRES EXÉCUTIONS</p><h2>Vos jobs récents</h2><p class="panel-subtitle">Un aperçu de vos derniers calculs distribués.</p></div><a routerLink="/jobs">Tous les jobs <span>→</span></a></div>
       <div class="jobs-table-wrap">

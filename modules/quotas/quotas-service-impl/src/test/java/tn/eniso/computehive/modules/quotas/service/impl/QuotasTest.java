@@ -125,4 +125,18 @@ class QuotasTest {
         assertThatThrownBy(() -> gpuJobDoneAfter(HAROUN, Duration.ofMinutes(10)))
                 .isInstanceOf(OptimisticLockingFailureException.class);
     }
+
+    @Test
+    void historyContainsOnlyCompletedJobsInTheRequestedWindow() {
+        gpuJobDoneAfter(HAROUN, Duration.ofMinutes(30));
+        jobOf(OTHER, JobRequirements.CPU, job -> job.complete(0.9, T0.plusSeconds(600)));
+        jobOf(OTHER, JobRequirements.CPU, job -> job.fail("failure", T0.plusSeconds(700)));
+        assertThat(quotas.history(null, T0, T0.plusSeconds(1801))).hasSize(2);
+        assertThat(quotas.history("u-2", T0, T0.plusSeconds(1801)))
+                .singleElement().satisfies(event -> {
+                    assertThat(event.gpu()).isFalse();
+                    assertThat(event.seconds()).isEqualTo(600);
+                });
+        assertThat(quotas.history(null, T0, T0.plusSeconds(600))).isEmpty();
+    }
 }

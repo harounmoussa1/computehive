@@ -40,4 +40,12 @@ public class QuotasModuleRestClient implements QuotasModule {
     public List<UsageInfo> ranking() {
         return remote.query(rest -> rest.get().uri("/internal/quotas").retrieve().body(USAGE_LIST));
     }
+    @Override
+    public List<tn.eniso.computehive.modules.quotas.infra.UsageEvent> history(String userId, java.time.Instant since, java.time.Instant until) {
+        return remote.query(rest -> rest.get().uri(builder -> {
+            builder.path("/internal/quotas/history").queryParam("since", since).queryParam("until", until);
+            if (userId != null) builder.queryParam("userId", userId);
+            return builder.build();
+        }).retrieve().body(new org.springframework.core.ParameterizedTypeReference<List<tn.eniso.computehive.modules.quotas.infra.UsageEvent>>() {}));
+    }
 }

@@ -7,6 +7,8 @@ import tn.eniso.computehive.modules.quotas.dal.api.UsageRepository;
 import tn.eniso.computehive.modules.quotas.infra.Usage;
 
 import java.util.List;
+import java.time.Instant;
+import tn.eniso.computehive.modules.quotas.infra.UsageEvent;
 import java.util.Optional;
 
 /** Implémentation JPA de {@link UsageRepository}. */
@@ -18,7 +20,12 @@ class JpaUsageRepository implements UsageRepository {
 
     private final SpringDataUsageRepository repository;
 
-    JpaUsageRepository(SpringDataUsageRepository repository) {
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager entityManager;
+    private final SpringDataUsageEventRepository events;
+
+    JpaUsageRepository(SpringDataUsageRepository repository, SpringDataUsageEventRepository events) {
+        this.events = events;
         this.repository = repository;
     }
 
@@ -42,5 +49,18 @@ class JpaUsageRepository implements UsageRepository {
     @Override
     public List<Usage> findAllByConsumption() {
         return repository.findAll(BY_CONSUMPTION).stream().map(JpaUsage::toDomain).toList();
+    }
+
+    @Override public boolean hasEvent(String jobId) { return events.existsById(jobId); }
+    @Override public void appendEvent(UsageEvent event) {
+        // persist, not merge: a duplicate job must fail the transaction.
+        entityManager.persist(JpaUsageEvent.from(event));
+        entityManager.flush();
+    }
+    @Override public List<UsageEvent> history(String userId, Instant since, Instant until) {
+        var rows = userId == null
+          ? events.findByFinishedAtGreaterThanEqualAndFinishedAtLessThanOrderByFinishedAtAsc(since, until)
+          : events.findByUserIdAndFinishedAtGreaterThanEqualAndFinishedAtLessThanOrderByFinishedAtAsc(userId, since, until);
+        return rows.stream().map(JpaUsageEvent::domain).toList();
     }
 }

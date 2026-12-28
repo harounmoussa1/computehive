@@ -111,6 +111,7 @@ services:
       COMPUTEHIVE_FRONTEND_ORIGINS: ${COMPUTEHIVE_FRONTEND_ORIGINS:-http://localhost:4200}
       AGENT_STORAGE_URL: ${AGENT_STORAGE_URL:-http://localhost:8081}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      OLLAMA_MODEL: qwen2.5:7b-instruct
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
       SCHEDULING_URL: http://app-scheduling:8081

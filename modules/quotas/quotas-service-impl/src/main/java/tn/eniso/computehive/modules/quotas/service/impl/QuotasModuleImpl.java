@@ -40,4 +40,11 @@ public class QuotasModuleImpl implements QuotasModule {
     public List<UsageInfo> ranking() {
         return usages.findAllByConsumption().stream().map(Usage::toInfo).toList();
     }
+    @Override
+    @Transactional(readOnly = true)
+    public List<tn.eniso.computehive.modules.quotas.infra.UsageEvent> history(String userId, java.time.Instant since, java.time.Instant until) {
+        if (userId != null) Checks.requireNonBlank(userId, "userId");
+        if (since == null || until == null || !since.isBefore(until)) throw new IllegalArgumentException("invalid history range");
+        return usages.history(userId, since, until);
+    }
 }

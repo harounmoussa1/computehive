@@ -9,4 +9,7 @@ export class DashboardApiService {
   memberSnapshot() { return this.http.get<MemberDashboardSnapshot>(`${this.url}/me`, { withCredentials: true }); }
   adminJob(id: string) { return this.http.get<JobDetails>(`${this.url}/jobs/${encodeURIComponent(id)}`, { withCredentials: true }); }
   memberJob(id: string) { return this.http.get<JobDetails>(`${this.url}/me/jobs/${encodeURIComponent(id)}`, { withCredentials: true }); }
+  usageHistory(admin: boolean, days: number) {
+    return this.http.get<import('../model/dashboard.model').UsageEvent[]>(`${this.url}${admin ? '' : '/me'}/usage-history`, { withCredentials: true, params: { days } });
+  }
 }

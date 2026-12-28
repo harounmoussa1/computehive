@@ -1,0 +1,18 @@
+<article class="chart" [class.gpu]="resource === 'GPU'">
+  <h3>Consommation {{ resource }}</h3>
+  <p>Temps cumulé en secondes · par utilisateur</p>
+  @if (items.length) {
+    <svg viewBox="0 0 640 210" role="img" [attr.aria-label]="'Consommation ' + resource + ' par utilisateur'">
+      <path d="M64 30 H604 M64 100 H604 M64 170 H604" class="grid"/>
+      <text x="56" y="34" text-anchor="end">{{ max | number:'1.0-1' }}</text>
+      <text x="56" y="104" text-anchor="end">{{ max / 2 | number:'1.0-1' }}</text>
+      <text x="56" y="174" text-anchor="end">0</text>
+      <polyline [attr.points]="line" class="line"/>
+      @for (p of points; track $index) {
+        <circle [attr.cx]="p.x" [attr.cy]="p.y" r="4" class="point"><title>{{ p.name }} : {{ p.value }} s</title></circle>
+        @if (items.length <= 6) { <text [attr.x]="p.x" y="192" text-anchor="middle">{{ p.name.length > 13 ? p.name.slice(0, 12) + '…' : p.name }}</text> }
+      }
+    </svg>
+    <div class="values">@for (p of points; track $index) { <span>{{ p.name }} : <b>{{ p.value | number:'1.0-2' }} s</b></span> }</div>
+  } @else { <p>Aucune donnée de consommation.</p> }
+</article>

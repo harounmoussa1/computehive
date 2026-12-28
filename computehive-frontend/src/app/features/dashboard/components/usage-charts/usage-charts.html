@@ -1,0 +1,16 @@
+<section class="charts" aria-label="Consommation cumulée">
+  @for (resource of resources; track resource) {
+    <article class="chart">
+      <h2>{{ resource === 'cpuSeconds' ? 'Consommation CPU' : 'Consommation GPU' }}</h2>
+      <p>Temps cumulé des jobs terminés, en heures</p>
+      @for (usage of usages; track usage.user.id) {
+        <div class="entry">
+          <div class="label"><span>{{ name(usage) }}</span>
+            <strong>{{ hours(usage[resource]) | number:'1.2-2' }} h</strong></div>
+          <div class="track"><div class="bar" [class.gpu]="resource === 'gpuSeconds'"
+            [style.width.%]="width(usage[resource], resource)"></div></div>
+        </div>
+      } @empty { <p>Aucune consommation enregistrée.</p> }
+    </article>
+  }
+</section>

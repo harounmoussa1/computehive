@@ -15,3 +15,5 @@ export interface Assignment {
   runningSince?: string | null; createdAt: string; endedAt?: string | null; endReason?: string | null; logTail?: string | null;
 }
 export interface JobDetails { job: Job; attempts: Assignment[]; attemptsAvailable: boolean; }
+
+export interface UsageEvent { jobId: string; userId: string; userName: string | null; gpu: boolean; seconds: number; finishedAt: string; }

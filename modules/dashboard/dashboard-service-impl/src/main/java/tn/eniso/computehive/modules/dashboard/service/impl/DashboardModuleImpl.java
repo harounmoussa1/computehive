@@ -135,4 +135,12 @@ public class DashboardModuleImpl implements DashboardModule {
         items.forEach(item -> counts.merge(status.apply(item), 1, Integer::sum));
         return counts;
     }
+    @Override
+    public java.util.List<tn.eniso.computehive.modules.quotas.infra.UsageEvent> usageHistory(String userId, int days) {
+        if (days != 7 && days != 30 && days != 90) throw new IllegalArgumentException("days must be 7, 30 or 90");
+        var today = java.time.LocalDate.now(clock.withZone(java.time.ZoneOffset.UTC));
+        var since = today.minusDays(days - 1).atStartOfDay(java.time.ZoneOffset.UTC).toInstant();
+        var until = today.plusDays(1).atStartOfDay(java.time.ZoneOffset.UTC).toInstant();
+        return quotas.history(userId, since, until);
+    }
 }

@@ -10,6 +10,10 @@ import tn.eniso.computehive.modules.quotas.dal.api.UsageRepository;
 import tn.eniso.computehive.modules.quotas.infra.Usage;
 
 import java.util.List;
+import java.time.Instant;
+import java.time.Duration;
+import tn.eniso.computehive.core.infra.ref.UserRef;
+import tn.eniso.computehive.modules.quotas.infra.UsageEvent;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -64,5 +68,24 @@ public class UsageCrudService {
     @Transactional(readOnly = true)
     public List<Usage> findAllByConsumption() {
         return repository.findAllByConsumption();
+    }
+
+    /** One transaction for the aggregate and the event. Retry outside this proxy. */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public Usage record(String jobId, UserRef owner, Duration duration, boolean gpu, Instant finishedAt) {
+        if (repository.hasEvent(jobId)) return repository.findByUserId(owner.id()).orElseThrow();
+        Usage usage = repository.findByUserId(owner.id()).orElseGet(() -> Usage.startFor(owner));
+        Usage previous = usage.getVersion() == null ? null : usage.copy();
+        usage.addCompletedJob(owner, duration, gpu, finishedAt);
+        interceptors.dispatch(previous == null ? LifecyclePhase.BEFORE_ADD : LifecyclePhase.BEFORE_UPDATE, usage, previous);
+        Usage saved = repository.save(usage);
+        repository.appendEvent(new UsageEvent(jobId, owner.id(), owner.name(), gpu, duration.toSeconds(), finishedAt));
+        interceptors.dispatch(previous == null ? LifecyclePhase.AFTER_ADD : LifecyclePhase.AFTER_UPDATE, saved, previous);
+        return saved;
+    }
+
+    @Transactional(readOnly = true)
+    public List<UsageEvent> history(String userId, Instant since, Instant until) {
+        return repository.history(userId, since, until);
     }
 }

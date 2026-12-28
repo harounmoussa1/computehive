@@ -38,4 +38,11 @@ public class QuotasInternalController {
     public List<UsageInfo> ranking() {
         return quotas.ranking();
     }
+    @GetMapping("/history")
+    public List<tn.eniso.computehive.modules.quotas.infra.UsageEvent> history(
+            @org.springframework.web.bind.annotation.RequestParam(required=false) String userId,
+            @org.springframework.web.bind.annotation.RequestParam java.time.Instant since,
+            @org.springframework.web.bind.annotation.RequestParam java.time.Instant until) {
+        return quotas.history(userId, since, until);
+    }
 }

@@ -51,4 +51,16 @@ public class DashboardController {
     public JobDetails jobDetails(@PathVariable String id) {
         return dashboard.jobDetails(id);
     }
+    /** Global history: the security chain restricts /api/dashboard/** to ADMIN except /me/**. */
+    @GetMapping("/usage-history")
+    public java.util.List<tn.eniso.computehive.modules.quotas.infra.UsageEvent> usageHistory(
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue="7") int days) {
+        return dashboard.usageHistory(null, days);
+    }
+
+    @GetMapping("/me/usage-history")
+    public java.util.List<tn.eniso.computehive.modules.quotas.infra.UsageEvent> myUsageHistory(
+            Authentication authentication, @org.springframework.web.bind.annotation.RequestParam(defaultValue="7") int days) {
+        return dashboard.usageHistory(authentication.getName(), days);
+    }
 }

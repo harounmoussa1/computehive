@@ -2,6 +2,8 @@ package tn.eniso.computehive.modules.quotas.dal.api;
 
 import tn.eniso.computehive.modules.quotas.infra.Usage;
 
+import tn.eniso.computehive.modules.quotas.infra.UsageEvent;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,6 +16,10 @@ import java.util.Optional;
 public interface UsageRepository {
 
     Usage save(Usage usage);
+
+    boolean hasEvent(String jobId);
+    void appendEvent(UsageEvent event);
+    List<UsageEvent> history(String userId, Instant since, Instant until);
 
     Optional<Usage> findByUserId(String userId);
 

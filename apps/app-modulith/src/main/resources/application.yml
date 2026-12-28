@@ -37,7 +37,7 @@ computehive:
   llm:
     ollama:
       url: ${OLLAMA_URL:http://localhost:11434}
-      model: ${OLLAMA_MODEL:qwen2.5-coder:7b}
+      model: ${OLLAMA_MODEL:qwen2.5:7b-instruct}
   agents:
     # Jeton partagé des agents (docs/worker-protocol.md §6.7). Vide : tout agent est accepté (développement).
     token: ${COMPUTEHIVE_AGENTS_TOKEN:}

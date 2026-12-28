@@ -61,7 +61,11 @@ public class JobUsageInterceptor implements EntityInterceptor<Job> {
         Duration duration = job.startedAt() == null || job.finishedAt() == null
                 ? Duration.ZERO
                 : Duration.between(job.startedAt(), job.finishedAt());
-        recorder.record(job.owner(), duration, job.requirements().gpu(), job.finishedAt());
+        if (job.finishedAt() == null) {
+            log.warn("Completed job {} has no finish time; usage not recorded", job.id());
+            return;
+        }
+        recorder.record(job.id(), job.owner(), duration, job.requirements().gpu(), job.finishedAt());
         log.info("Job {} of {} done: {} s of {} time added", job.id(), job.owner().id(), duration.toSeconds(),
                 job.requirements().gpu() ? "GPU" : "CPU");
     }

@@ -1,1 +1,142 @@
-<section class="page-shell"><a routerLink="/jobs" class="text-sm font-semibold text-slate-700"><app-icon name="arrow"/> Retour aux jobs</a>@if (error()){<div class="alert-error mt-4">{{error()}}</div>}@if (data();as d){<div class="page-heading mt-5"><div><p class="eyebrow">Détail du job</p><h1>{{d.job.name}}</h1><p>{{d.job.id}}</p></div><div class="flex items-center gap-2"><app-job-status [status]="d.job.status"/>@if (d.job.status === 'DONE' && d.job.result) { <button class="btn-primary" (click)="downloadResult(d.job.id, d.job.result.fileName)" aria-label="Télécharger le résultat"><app-icon name="download"/> Télécharger le résultat</button> }</div></div><div class="grid gap-4 sm:grid-cols-3"><article class="metric"><p>Progression</p><strong>{{d.job.progress|number:'1.0-0'}}%</strong></article><article class="metric"><p>Epoch courant</p><strong>{{d.job.currentEpoch}}</strong></article><article class="metric"><p>Machine</p><strong class="!text-xl">{{d.job.machine?.name||'En attente'}}</strong></article></div><div class="mt-6 rounded-2xl border border-slate-200 bg-white p-5"><h2 class="font-bold">Tentatives de scheduling</h2>@if (!d.attemptsAvailable){<p class="mt-3 text-sm text-amber-700">Historique de scheduling temporairement indisponible.</p>}@else {@for (a of d.attempts; track a.id){<div class="mt-3 rounded-xl bg-slate-50 p-4"><div class="flex flex-wrap justify-between gap-2"><strong>{{a.machine.name}} · tentative {{a.attemptId}}</strong><app-job-status [status]="a.status"/></div><p class="mt-1 text-xs text-slate-500">Créée {{a.createdAt|date:'medium'}} · {{a.endReason||''}}</p>@if (a.logTail){<pre class="mt-3 overflow-auto text-xs">{{a.logTail}}</pre>}</div>}@empty {<p class="mt-3 text-sm text-slate-500">Aucune tentative enregistrée.</p>}} </div>}</section>
+<section class="page-shell">
+  <a routerLink="/jobs" class="text-sm font-semibold text-slate-700">
+    <app-icon name="arrow" /> Retour aux jobs
+  </a>
+
+  @if (error()) {
+    <div class="alert-error mt-4">{{ error() }}</div>
+  }
+
+  @if (data(); as d) {
+    <div class="page-heading mt-5">
+      <div>
+        <p class="eyebrow">Détail du job</p>
+        <h1>{{ d.job.name }}</h1>
+        <p>{{ d.job.id }}</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <app-job-status [status]="d.job.status" />
+        @if (d.job.status === 'DONE' && d.job.result) {
+          <button
+            class="btn-primary"
+            (click)="downloadResult(d.job.id, d.job.result.fileName)"
+            aria-label="Télécharger le résultat"
+          >
+            <app-icon name="download" /> Télécharger le résultat
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="mt-5 grid gap-4 sm:grid-cols-3">
+      <article class="rounded-2xl border border-slate-200 bg-white p-5">
+        <p class="text-sm text-slate-500">Progression</p>
+        <strong class="mt-2 block text-2xl font-bold text-slate-900">
+          {{ d.job.progress | number: '1.0-0' }}%
+        </strong>
+      </article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5">
+        <p class="text-sm text-slate-500">Epoch courant</p>
+        <strong class="mt-2 block text-2xl font-bold text-slate-900">
+          {{ d.job.currentEpoch }}
+        </strong>
+      </article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5">
+        <p class="text-sm text-slate-500">Machine</p>
+        <strong class="mt-2 block text-xl font-bold text-slate-900">
+          {{ d.job.machine?.name || 'En attente' }}
+        </strong>
+      </article>
+    </div>
+
+    @if (canViewDiagnosis()) {
+      <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-bold">Diagnostic du job</h2>
+          <button
+            class="btn-secondary"
+            (click)="loadDiagnosis(d.job.id)"
+            [disabled]="diagnosisLoading() || diagnosisRetrying()"
+          >
+            Actualiser
+          </button>
+        </div>
+
+        @if (diagnosisLoading()) {
+          <p class="mt-3 text-sm">Chargement du diagnostic…</p>
+        }
+        @if (diagnosisError()) {
+          <p class="alert-error mt-3">{{ diagnosisError() }}</p>
+        }
+        @if (diagnosisMissing()) {
+          <p class="mt-3 text-sm text-slate-500">Aucun diagnostic disponible pour ce job.</p>
+        }
+        @if (diagnosis(); as diag) {
+          <div class="mt-4">
+            <p class="text-sm text-slate-500">
+              Statut : {{ diag.status }} · Catégorie : {{ diag.category || '—' }}
+            </p>
+            <dl class="mt-3 grid gap-4 sm:grid-cols-2">
+              <div>
+                <dt class="text-xs text-slate-500">Cause</dt>
+                <dd class="mt-1 text-sm">{{ diag.cause || 'Non renseignée' }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-slate-500">Suggestion</dt>
+                <dd class="mt-1 text-sm">{{ diag.suggestion || 'Non renseignée' }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-slate-500">Modèle</dt>
+                <dd class="mt-1 text-sm">{{ diag.model || '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-slate-500">Mis à jour</dt>
+                <dd class="mt-1 text-sm">{{ diag.updatedAt | date: 'medium' }}</dd>
+              </div>
+            </dl>
+            @if (diag.status === 'UNAVAILABLE' || diag.status === 'DONE') {
+              <button
+                class="btn-primary mt-4"
+                (click)="retryDiagnosis(d.job.id)"
+                [disabled]="diagnosisRetrying() || diagnosisLoading()"
+              >
+                {{ diagnosisRetrying() ? 'Relance…' : 'Relancer le diagnostic' }}
+              </button>
+            }
+            @if (diag.status === 'PENDING' || diag.status === 'RUNNING') {
+              <p class="mt-3 text-sm text-slate-500">
+                Diagnostic en cours. Actualisez pour voir le résultat.
+              </p>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
+      <h2 class="font-bold">Tentatives de scheduling</h2>
+      @if (!d.attemptsAvailable) {
+        <p class="mt-3 text-sm text-amber-700">
+          Historique de scheduling temporairement indisponible.
+        </p>
+      } @else {
+        @for (a of d.attempts; track a.id) {
+          <div class="mt-3 rounded-xl bg-slate-50 p-4">
+            <div class="flex flex-wrap justify-between gap-2">
+              <strong>{{ a.machine.name }} · tentative {{ a.attemptId }}</strong>
+              <app-job-status [status]="a.status" />
+            </div>
+            <p class="mt-1 text-xs text-slate-500">
+              Créée {{ a.createdAt | date: 'medium' }} · {{ a.endReason || '' }}
+            </p>
+            @if (a.logTail) {
+              <pre class="mt-3 overflow-auto text-xs">{{ a.logTail }}</pre>
+            }
+          </div>
+        } @empty {
+          <p class="mt-3 text-sm text-slate-500">Aucune tentative enregistrée.</p>
+        }
+      }
+    </div>
+  }
+</section>

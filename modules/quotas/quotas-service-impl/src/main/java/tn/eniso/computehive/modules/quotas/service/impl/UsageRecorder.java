@@ -33,20 +33,12 @@ public class UsageRecorder {
         this.usages = usages;
     }
 
-    public Usage record(UserRef owner, Duration duration, boolean gpu, Instant finishedAt) {
+    public Usage record(String jobId, UserRef owner, Duration duration, boolean gpu, Instant finishedAt) {
         for (int attempt = 1; ; attempt++) {
             try {
-                Optional<Usage> known = usages.findByUserId(owner.id());
-                if (known.isPresent()) {
-                    return usages.update(owner.id(), usage -> usage.addCompletedJob(owner, duration, gpu, finishedAt));
-                }
-                Usage first = Usage.startFor(owner);
-                first.addCompletedJob(owner, duration, gpu, finishedAt);
-                return usages.create(first);
+                return usages.record(jobId, owner, duration, gpu, finishedAt);
             } catch (OptimisticLockingFailureException | DataIntegrityViolationException e) {
-                if (attempt == MAX_ATTEMPTS) {
-                    throw e;
-                }
+                if (attempt == MAX_ATTEMPTS) throw e;
                 log.debug("Usage of {} changed concurrently, retrying ({}/{})", owner.id(), attempt, MAX_ATTEMPTS);
             }
         }
